@@ -26,6 +26,8 @@ No em-dashes anywhere in this repo's prose (`SKILL.md` files, docs, `README.md`,
 
 Every skill that dispatches a subagent says to start it with a fresh context window. Some harnesses (Codex, for one) fork the parent conversation by default, and a fork inherits the parent's context, which is what the subagent was meant to escape.
 
+This checkout is a fork of `mattpocock/skills`. Daily work, pushes, issues, and pull requests go to `ruygox/skills-mattpocock` (`origin`). `upstream` is fetch-only. To update the fork from the original author, follow [`FORK.md`](./FORK.md). Do not open a pull request into `mattpocock/skills` unless the human asks.
+
 ## Agent skills
 
 ### Triage labels
