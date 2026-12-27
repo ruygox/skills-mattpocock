@@ -1,99 +1,99 @@
-## What it does
+## Что делает
 
-`to-tickets` takes a plan, a [spec](https://www.aihero.dev/ai-coding-dictionary/spec), or the conversation you are in, and breaks it into a set of **[tickets](https://www.aihero.dev/ai-coding-dictionary/ticket)** on your issue tracker. Each ticket declares its **blocking edges**: the other tickets that have to finish before it can start.
+`to-tickets` берёт план, [spec](https://www.aihero.dev/ai-coding-dictionary/spec) или разговор, в котором вы находитесь, и разбивает его на набор **[tickets](https://www.aihero.dev/ai-coding-dictionary/ticket)** в вашем трекере issues. Каждый ticket объявляет свои **blocking edges**: другие tickets, которые должны закончиться, прежде чем он сможет стартовать.
 
-Every ticket is a **[tracer bullet](https://www.aihero.dev/tracer-bullets)**: a narrow but complete path through every layer of the change (schema, API, UI, tests) that you can demo on its own as soon as it lands. This is what makes the skill different from the obvious way to split work, which is to cut one layer at a time and integrate at the end. It also sizes each ticket to fit in a single fresh [context window](https://www.aihero.dev/ai-coding-dictionary/context-window), because a [session](https://www.aihero.dev/ai-coding-dictionary/session) that has never seen your spec will pick the ticket up.
+Каждый ticket это **[tracer bullet](https://www.aihero.dev/tracer-bullets)**: узкий, но полный путь через каждый слой изменения (схема, API, UI, тесты), который можно продемонстрировать отдельно, как только он приземлится. Это то, что отличает skill от очевидного способа нарезать работу: резать по одному слою за раз и интегрировать в конце. Он также нарезает каждый ticket так, чтобы он уместился в одно свежее [context window](https://www.aihero.dev/ai-coding-dictionary/context-window), потому что [сессия](https://www.aihero.dev/ai-coding-dictionary/session), которая никогда не видела ваш spec, подхватит этот ticket.
 
-## When to reach for it
+## Когда брать
 
-You invoke this by typing `/to-tickets`. The [agent](https://www.aihero.dev/ai-coding-dictionary/agent) won't reach for it on its own.
+Вы вызываете это, набрав `/to-tickets`. [Агент](https://www.aihero.dev/ai-coding-dictionary/agent) сам за ним не потянется.
 
-| Where you are | What to run |
+| Где вы находитесь | Что запускать |
 | --- | --- |
-| You have a spec issue and the build spans several sessions | `/to-tickets`, or `/to-tickets #<spec_issue>` |
-| The plan is only in the conversation, never written up | `/to-tickets` reads the thread directly, no spec needed |
-| The whole change fits in one [context window](https://www.aihero.dev/what-is-the-context-window) | [implement](https://aihero.dev/skills-implement), skip the tickets |
-| Nothing is decided yet | [grill-with-docs](https://aihero.dev/skills-grill-with-docs), then [to-spec](https://aihero.dev/skills-to-spec) |
-| A [wayfinder](https://aihero.dev/skills-wayfinder) map has cleared | [to-spec](https://aihero.dev/skills-to-spec) first, to collapse the map, then `/to-tickets` |
+| У вас есть spec issue, и сборка занимает несколько сессий | `/to-tickets`, или `/to-tickets #<spec_issue>` |
+| План только в разговоре, его так и не записали | `/to-tickets` читает тред напрямую, spec не нужен |
+| Всё изменение умещается в одно [context window](https://www.aihero.dev/what-is-the-context-window) | [implement](https://aihero.dev/skills-implement), пропустите tickets |
+| Ещё ничего не решено | [grill-with-docs](https://aihero.dev/skills-grill-with-docs), затем [to-spec](https://aihero.dev/skills-to-spec) |
+| Карта [wayfinder](https://aihero.dev/skills-wayfinder) расчистилась | сначала [to-spec](https://aihero.dev/skills-to-spec), чтобы свернуть карту, затем `/to-tickets` |
 
-Tickets that `to-tickets` produced are agent-ready by construction. Don't run [triage](https://aihero.dev/skills-triage) over them. Triage is for work that arrived from someone else.
+Tickets, которые произвёл `to-tickets`, agent-ready по построению. Не гоняйте по ним [triage](https://aihero.dev/skills-triage). Triage для работы, которая пришла от кого-то другого.
 
-## Prerequisites
+## Что нужно заранее
 
-`to-tickets` publishes into a tracker, so [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) must have configured one for this repo, along with the triage-label vocabulary. Either kind works: a real tracker like GitHub or Linear, or local markdown files under `.scratch/`, which work with no extra setup.
+`to-tickets` публикует в трекер, поэтому [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) должен был настроить его для этого репозитория вместе со словарём меток triage. Работает любой вид: настоящий трекер вроде GitHub или Linear, или локальные markdown-файлы в `.scratch/`, которые работают без дополнительной настройки.
 
-## Tracer bullets, not layers
+## Tracer bullets, а не слои
 
-A **horizontal** slice ships one layer of the change. Nothing works until every layer has landed, and each ticket's acceptance criteria have to reach into work that another ticket owns. A **vertical** slice (the tracer bullet) ships one thin path through all the layers at once, so it is verifiable alone and owns everything it grades.
+**Горизонтальный** срез выпускает один слой изменения. Ничего не работает, пока не приземлится каждый слой, и критерии приёмки каждого ticket должны заходить в работу, которой владеет другой ticket. **Вертикальный** срез (tracer bullet) выпускает один тонкий путь через все слои сразу, поэтому его можно проверить отдельно, и он владеет всем, что оценивает.
 
-This is the rule people break most often. One team ran a 26-ticket stack sliced by layer (corpus, producer, aggregator, selector) and got roughly twenty agent runs per closed ticket, about three quarters of them rework. Their own post-mortem traced every failure class back to the horizontal slicing rather than to the implementations.
+Это правило люди нарушают чаще всего. Одна команда гоняла стек из 26 tickets, нарезанных по слою (corpus, producer, aggregator, selector), и получила примерно двадцать прогонов агента на закрытый ticket, около трёх четвертей из них переделка. Их собственный post-mortem проследил каждый класс отказа к горизонтальной нарезке, а не к реализациям.
 
-Two things happen before anything is published. `to-tickets` looks for prefactoring (the principle "make the change easy, then make the easy change") and orders that work first. Then it presents the breakdown as a numbered list and quizzes you on it: is the granularity right, are the blocking edges real, should anything merge or split. Nothing reaches the tracker until you approve, and that quiz is the place to push back.
+Две вещи происходят до любой публикации. `to-tickets` ищет prefactoring (принцип «сделай изменение лёгким, затем сделай лёгкое изменение») и ставит эту работу первой. Затем он показывает разбивку нумерованным списком и опрашивает вас по ней: та ли гранулярность, настоящие ли blocking edges, стоит ли что-то слить или разделить. Ничего не попадает в трекер, пока вы не одобрите, и этот опрос то место, где можно возразить.
 
 ## Blocking edges
 
-The edges are the point of the artifact. They work in two ways, depending on the tracker:
+Рёбра это суть артефакта. Они работают двумя способами, в зависимости от трекера:
 
-| Tracker | Where the edges live | How you work them |
+| Трекер | Где живут рёбра | Как вы с ними работаете |
 | --- | --- | --- |
-| Local markdown | Text in one file per ticket under `.scratch/<feature>/issues/<NN>-<slug>.md`, numbered blockers-first | Top to bottom, by hand |
-| A real tracker (GitHub, Linear) | Native blocking links, or sub-issues where the tracker has them | Any ticket whose blockers are done is on the **frontier** and can be grabbed |
+| Локальный markdown | Текст в одном файле на ticket в `.scratch/<feature>/issues/<NN>-<slug>.md`, нумерация сначала blockers | Сверху вниз, вручную |
+| Настоящий трекер (GitHub, Linear) | Нативные blocking links, или sub-issues, где трекер их имеет | Любой ticket, чьи blockers сделаны, на **frontier** и его можно взять |
 
-The edges live in the ticket either way. The tracker only decides whether anything can act on them in parallel. `to-tickets` produces the artifact; running it (one session at a time, or a fleet) is your job, not the skill's.
+Рёбра живут в ticket в любом случае. Трекер только решает, может ли что-то действовать по ним параллельно. `to-tickets` производит артефакт; гонять его (по одной сессии за раз, или флотом) ваша работа, а не skill.
 
-## The wide-refactor exception
+## Исключение wide-refactor
 
-One shape breaks the tracer-bullet rule. A **wide refactor** is a single mechanical change (rename a column, retype a shared symbol) whose **blast radius** covers the whole codebase. One edit breaks thousands of call sites, so no vertical slice can land green.
+Одна форма ломает правило tracer-bullet. **Wide refactor** это одно механическое изменение (переименовать колонку, сменить тип общего символа), чей **blast radius** покрывает всю кодовую базу. Одна правка ломает тысячи call sites, поэтому никакой вертикальный срез не может приземлиться зелёным.
 
-`to-tickets` sequences that as **expand–contract** instead:
+`to-tickets` вместо этого упорядочивает это как **expand и contract**:
 
-- **Expand**: add the new form beside the old, so nothing breaks.
-- **Migrate**: move call sites over in batches sized by blast radius (per package, per directory), one ticket per batch, each blocked by the expand. CI stays green because the old form still exists.
-- **Contract**: delete the old form once no caller remains, in a ticket blocked by every migrate batch.
+- **Expand**: добавить новую форму рядом со старой, чтобы ничего не сломалось.
+- **Migrate**: переводить call sites партиями, размеренными по blast radius (на пакет, на каталог), один ticket на партию, каждый блокируется expand. CI остаётся зелёным, потому что старая форма ещё существует.
+- **Contract**: удалить старую форму, когда не осталось вызывающих, в ticket, который блокируется каждой партией migrate.
 
-Where even the batches can't stay green alone, they share an integration branch and all block a final integrate-and-verify ticket. CI only has to be green at that ticket.
+Где даже партии не могут остаться зелёными сами, они делят integration branch и все блокируют финальный ticket integrate-and-verify. CI должен быть зелёным только на этом ticket.
 
-## Common questions
+## Частые вопросы
 
-**It produced twelve tickets for a three-line change.**
-Over-decomposition is the most reported problem with this skill, and many users see it. The [model](https://www.aihero.dev/ai-coding-dictionary/model) defaults to atomic units and loses the grouping that would make them meaningful. The quiz step is where you fix this. Ask it to merge tickets, and it will. There is also a lower limit. If the whole change fits in one context window, you don't need this skill at all. Go straight to [implement](https://aihero.dev/skills-implement).
+**Он произвёл двенадцать tickets на изменение в три строки.**
+Over-decomposition самая частая проблема с этим skill, и многие пользователи её видят. [Модель](https://www.aihero.dev/ai-coding-dictionary/model) по умолчанию идёт в атомарные единицы и теряет группировку, которая сделала бы их осмысленными. Шаг опроса то место, где вы это чините. Попросите слить tickets, и он сольёт. Есть и нижняя граница. Если всё изменение умещается в одно context window, этот skill вам вообще не нужен. Идите сразу к [implement](https://aihero.dev/skills-implement).
 
-**The tickets came out one per layer: all the schema in one, all the API in another.**
-This is the failure the vertical-slice rule is written against, and the skill still produces it sometimes. Catch it at the quiz step by asking one question per ticket: what can I demo when this is done? A ticket with no answer is a horizontal slice. Some people add a "demo path" line to each ticket for this reason, and report that it pushes the model toward vertical slices.
+**Tickets вышли по одному на слой: вся схема в одном, весь API в другом.**
+Это отказ, против которого написано правило вертикального среза, и skill иногда всё ещё его производит. Поймайте это на шаге опроса одним вопросом на каждый ticket: что я могу продемонстрировать, когда это сделано? Ticket без ответа это горизонтальный срез. Некоторые люди по этой причине добавляют строку «demo path» к каждому ticket и сообщают, что это толкает модель к вертикальным срезам.
 
-**On GitHub the tickets weren't created as sub-issues of the spec issue.**
-This was reported across a dozen runs and several models, [most fully in issue #554](https://github.com/mattpocock/skills/issues/554). Fixed: `to-tickets` now makes each ticket a sub-issue of its source issue, and the GitHub tracker template gives the command (`gh issue create --parent <n>`, `gh` 2.94+). Re-run [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) to refresh an older `docs/agents/issue-tracker.md`.
+**На GitHub tickets не создались как sub-issues у spec issue.**
+Это сообщали на дюжине прогонов и нескольких моделях, [полнее всего в issue #554](https://github.com/mattpocock/skills/issues/554). Исправлено: `to-tickets` теперь делает каждый ticket sub-issue своего исходного issue, и шаблон трекера GitHub даёт команду (`gh issue create --parent <n>`, `gh` 2.94+). Перезапустите [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills), чтобы обновить старый `docs/agents/issue-tracker.md`.
 
-**"Blocked by" was written into the issue body instead of a real blocking link.**
-This is the same kind of problem, [reported in issue #513](https://github.com/mattpocock/skills/issues/513), where the agent even stated that GitHub has no native blocking relationship at all. It does: `gh issue create --blocked-by 12,15`. Because the skill publishes blockers first, their numbers are always available at creation time. The body text is meant to be the fallback for trackers with no native edge, not the default. The ticket template now omits `## Blocked by` when the edges are native.
+**«Blocked by» записали в тело issue вместо настоящей blocking link.**
+Это тот же вид проблемы, [сообщённый в issue #513](https://github.com/mattpocock/skills/issues/513), где агент даже заявил, что у GitHub вообще нет нативной blocking relationship. Есть: `gh issue create --blocked-by 12,15`. Поскольку skill публикует blockers первыми, их номера всегда доступны в момент создания. Текст в теле задуман как запасной путь для трекеров без нативного ребра, а не как умолчание. Шаблон ticket теперь опускает `## Blocked by`, когда рёбра нативные.
 
-**Where do the local tickets go? The v1.1 notes said a root-level `tickets.md`.**
-They did, and that was a bug. A single shared file also caused race conditions when parallel agents wrote to it. Local mode now writes one file per ticket under `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, in dependency order, matching the layout the local tracker template already described. The `NN` prefix is a real ticket ID, so `/implement 03` works instead of retyping a long title.
+**Куда идут локальные tickets? В заметках v1.1 говорилось про `tickets.md` в корне.**
+Так и было, и это был баг. Один общий файл ещё вызывал гонки, когда параллельные агенты в него писали. Локальный режим теперь пишет один файл на ticket в `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, в порядке зависимостей, совпадая с раскладкой, которую уже описывал шаблон локального трекера. Префикс `NN` это настоящий ID ticket, поэтому `/implement 03` работает вместо того, чтобы перепечатывать длинный заголовок.
 
-**It kept truncating when it tried to read my spec.**
-A very large spec can outgrow what a tracker issue serves back cleanly. There is no local copy to fall back on, so the agent spends [tool calls](https://www.aihero.dev/ai-coding-dictionary/tool-call) fetching chunks again and never reaches the end. Don't [clear](https://www.aihero.dev/ai-coding-dictionary/clearing) or [compact](https://www.aihero.dev/ai-coding-dictionary/compaction) between `/to-spec` and `/to-tickets`. Run them in the same context window and the agent never has to fetch the spec back.
+**Он всё обрезал, когда пытался прочитать мой spec.**
+Очень большой spec может перерасти то, что issue трекера чисто отдаёт обратно. Нет локальной копии, на которую можно опереться, поэтому агент тратит [tool calls](https://www.aihero.dev/ai-coding-dictionary/tool-call) на повторное забирание кусков и так и не доходит до конца. Не делайте [clear](https://www.aihero.dev/ai-coding-dictionary/clearing) или [compact](https://www.aihero.dev/ai-coding-dictionary/compaction) между `/to-spec` и `/to-tickets`. Запустите их в одном context window, и агенту никогда не придётся забирать spec обратно.
 
-**The acceptance criteria graded nothing: some passed before any work was done.**
-The template asks for criteria and says nothing about whether they can fail, so this happens. Three shapes recur: a criterion already true at the base commit, a criterion that only work in another ticket can satisfy, and one that restates the request rather than deriving from the artifact. Vertical slicing prevents most of it, because a slice that delivers new behaviour fails at the base commit by construction. The check is still worth doing by hand. For each criterion, name the observation that would show it false, and confirm it fails at the commit the implementer starts from.
+**Критерии приёмки ничего не оценивали: некоторые проходили до любой работы.**
+Шаблон просит критерии и ничего не говорит о том, могут ли они упасть, поэтому так бывает. Повторяются три формы: критерий, уже истинный на базовом коммите, критерий, который может удовлетворить только работа в другом ticket, и критерий, который пересказывает запрос, а не выводится из артефакта. Вертикальная нарезка предотвращает большую часть этого, потому что срез, который даёт новое поведение, падает на базовом коммите по построению. Проверку всё равно стоит сделать руками. Для каждого критерия назовите наблюдение, которое показало бы его ложным, и подтвердите, что он падает на коммите, с которого стартует реализующий.
 
-**The tickets are published. How do I actually run them?**
-The skill stops at the artifact, and there is no auto-dispatch mode. Dispatch is manual: look at the board, count the tickets with no open blockers, and open that many agent sessions. Give each ticket a fresh context, and clear between them. [implement](https://aihero.dev/skills-implement) does not reliably close or check off the ticket when it finishes, on GitHub or in local markdown, so you update the ticket's state yourself.
+**Tickets опубликованы. Как их реально запускать?**
+Skill останавливается на артефакте, и режима auto-dispatch нет. Dispatch ручной: посмотрите на доску, посчитайте tickets без открытых blockers и откройте столько сессий агента. Дайте каждому ticket свежий context и делайте clear между ними. [implement](https://aihero.dev/skills-implement) ненадёжно закрывает или отмечает ticket, когда заканчивает, ни на GitHub, ни в локальном markdown, поэтому состояние ticket обновляете вы сами.
 
-## It's working if
+## Работает, если
 
-- Every ticket has an answer to "what can I demo when this is done?", and the answer is behaviour, not a layer.
-- The list comes back to you numbered, with a "Blocked by" line on each, before anything is published.
-- The ticket at the top has no blockers and can be started immediately.
-- Nothing in a ticket body is a file path or a line number, except a snippet a prototype produced.
-- Each ticket reads like something a fresh session could finish without you in the room.
-- Prefactoring, where it found any, is at the front of the order rather than mixed into feature tickets.
+- У каждого ticket есть ответ на «что я могу продемонстрировать, когда это сделано?», и ответ это поведение, а не слой.
+- Список возвращается к вам нумерованным, со строкой «Blocked by» на каждом, до любой публикации.
+- Ticket наверху не имеет blockers и его можно начать сразу.
+- Ничто в теле ticket не является путём к файлу или номером строки, кроме фрагмента, который произвёл prototype.
+- Каждый ticket читается как то, что свежая сессия может закончить без вас в комнате.
+- Prefactoring, если он что-то нашёл, стоит в начале порядка, а не смешан с feature tickets.
 
-## Where it fits
+## Где стоит
 
-`to-tickets` is a step in the main build chain:
+`to-tickets` это шаг основной цепочки сборки:
 
 ```txt
 grill-with-docs → to-spec → to-tickets → implement → code-review → retro
 ```
 
-Upstream is [to-spec](https://aihero.dev/skills-to-spec), which hands it a settled spec to slice against. Keep both in one context window, with no clear between them. Downstream is [implement](https://aihero.dev/skills-implement), which builds one ticket per fresh session, driving [tdd](https://aihero.dev/skills-tdd) for the tests and closing with [code-review](https://aihero.dev/skills-code-review). [implement-spec](https://aihero.dev/skills-implement-spec) is the other way down. It reads the same blocking edges as a task graph and builds every ready ticket in parallel on one integration branch. When you're unsure which skill or flow fits, [ask-matt](https://aihero.dev/skills-ask-matt) routes you.
+Выше по потоку [to-spec](https://aihero.dev/skills-to-spec), который передаёт ему устоявшийся spec для нарезки. Держите оба в одном context window, без clear между ними. Ниже по потоку [implement](https://aihero.dev/skills-implement), который строит один ticket за свежую сессию, ведёт [tdd](https://aihero.dev/skills-tdd) для тестов и закрывает через [code-review](https://aihero.dev/skills-code-review). [implement-spec](https://aihero.dev/skills-implement-spec) другой путь вниз. Он читает те же blocking edges как граф задач и строит каждый готовый ticket параллельно на одном integration branch. Когда неясно, какой skill или поток подходит, [ask-matt](https://aihero.dev/skills-ask-matt) вас проводит.

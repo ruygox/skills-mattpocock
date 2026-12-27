@@ -1,82 +1,82 @@
-## What it does
+## Что делает
 
-`grill-with-docs` interviews you about a plan or design until you and the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) share one understanding of it, and writes the vocabulary and the hard decisions into your repo while it does. It is the same interview [grill-me](https://aihero.dev/skills-grill-me) runs (a round of questions, then wait, then the next round), pointed at a codebase.
+`grill-with-docs` интервьюирует вас о плане или дизайне, пока вы и [агент](https://www.aihero.dev/ai-coding-dictionary/agent) не разделите одно понимание этого, и записывает словарь и трудные решения в репозиторий, пока это делает. Это то же интервью, которое ведёт [grill-me](https://aihero.dev/skills-grill-me) (раунд вопросов, затем ожидание, затем следующий раунд), направленное на кодовую базу.
 
-It is **[stateful](https://www.aihero.dev/ai-coding-dictionary/stateful)**. Every other grilling skill leaves the [session](https://www.aihero.dev/ai-coding-dictionary/session) in your head; this one leaves files on disk. When a term resolves, the skill writes it to `GLOSSARY.md` at once, not in a batch at the end. When a decision passes three gates, the skill writes it as an ADR. That is the whole difference, and it also causes most of the trouble people have with the skill. The artifacts are real files in a real repo, so they can be missing when you expected them, and they can drift when more than one person writes them.
+Он **[stateful](https://www.aihero.dev/ai-coding-dictionary/stateful)**. Каждый другой grilling skill оставляет [сессию](https://www.aihero.dev/ai-coding-dictionary/session) у вас в голове; этот оставляет файлы на диске. Когда термин закрывается, skill сразу пишет его в `GLOSSARY.md`, а не пакетом в конце. Когда решение проходит три шлюза, skill записывает его как ADR. В этом вся разница, и отсюда же большая часть проблем, которые у людей бывают с этим skill. Артефакты это настоящие файлы в настоящем репозитории, поэтому их может не быть, когда вы их ждали, и они могут дрейфовать, когда их пишет больше чем один человек.
 
-## When to reach for it
+## Когда брать
 
-You invoke this by typing `/grill-with-docs`, and the agent won't reach for it on its own.
+Вы вызываете это, набирая `/grill-with-docs`, и агент не возьмёт его сам.
 
-Reach for it at the start of a change, in a repo, when the plan is still fuzzy and the words for the thing are not settled yet. It is the single-session tool. Which grilling skill you want depends on what is in front of you:
+Берите его в начале изменения, в репозитории, когда план ещё нечёткий и слова для вещи ещё не закрыты. Это инструмент на одну сессию. Какой grilling skill вам нужен, зависит от того, что перед вами:
 
-| What you have | Reach for |
+| Что у вас есть | Берите |
 | --- | --- |
-| You aren't working in a working directory at all | [grill-me](https://aihero.dev/skills-grill-me) |
-| A repo, and a change you can settle in one session | `grill-with-docs` |
-| An effort too big to hold in one session (a greenfield build, a large feature) | [wayfinder](https://aihero.dev/skills-wayfinder) |
-| A repo with no domain docs at all, and no particular feature in mind | `grill-with-docs`, aimed at the repo rather than a change |
-| A decision blocked on knowledge in someone else's head | [to-questionnaire](https://aihero.dev/skills-to-questionnaire) |
+| Вы вообще не работаете в рабочей директории | [grill-me](https://aihero.dev/skills-grill-me) |
+| Репозиторий, и изменение, которое можно закрыть за одну сессию | `grill-with-docs` |
+| Работа слишком большая, чтобы удержать её в одной сессии (greenfield-сборка, крупная фича) | [wayfinder](https://aihero.dev/skills-wayfinder) |
+| Репозиторий без документации предметной области совсем, и без конкретной фичи в уме | `grill-with-docs`, направленный на репозиторий, а не на изменение |
+| Решение, заблокированное знанием в чужой голове | [to-questionnaire](https://aihero.dev/skills-to-questionnaire) |
 
-The wayfinder split comes down to session count: `/grill-with-docs` for single-session planning, `/wayfinder` for multi-session planning.
+Разделение с wayfinder сводится к числу сессий: `/grill-with-docs` для планирования в одну сессию, `/wayfinder` для планирования на несколько сессий.
 
-## Prerequisites
+## Что нужно заранее
 
-The skill writes into your repo, so you need to be somewhere it is safe to write. Resolved terms go to a `GLOSSARY.md` glossary at the root, or to the relevant context's `GLOSSARY.md`, if a `GLOSSARY-MAP.md` at the root marks the repo as multi-context. Decisions go to `docs/adr/`. The skill creates both only when it needs them. Nothing exists until the first term or decision is settled, so you set up nothing in advance.
+Skill пишет в ваш репозиторий, так что нужно быть там, где писать безопасно. Закрытые термины идут в глоссарий `GLOSSARY.md` в корне, или в `GLOSSARY.md` соответствующего контекста, если `GLOSSARY-MAP.md` в корне помечает репозиторий как мультиконтекстный. Решения идут в `docs/adr/`. Skill создаёт оба только когда они нужны. Ничего не существует, пока не закрыт первый термин или решение, так что заранее вы ничего не настраиваете.
 
-It also needs two other skills present, because its own `SKILL.md` is one line that delegates to them. [grilling](https://aihero.dev/skills-grilling) supplies the interview, and [domain-modeling](https://aihero.dev/skills-domain-modeling) supplies the writing. Installing `grill-with-docs` alone gets you a skill that does not work.
+Ему также нужны два других skill, потому что его собственный `SKILL.md` это одна строка, которая делегирует им. [grilling](https://aihero.dev/skills-grilling) даёт интервью, а [domain-modeling](https://aihero.dev/skills-domain-modeling) даёт запись. Установить только `grill-with-docs` даёт skill, который не работает.
 
-## The paper trail
+## Бумажный след
 
-Three things come out of a session, and they are not equal.
+Из сессии выходят три вещи, и они не равны.
 
-| What resolved | Where it lands |
+| Что закрылось | Куда попадает |
 | --- | --- |
-| A term: the project's own word for a thing | `GLOSSARY.md`, inline, the moment it resolves |
-| A decision that is hard to reverse, surprising without context, and a real trade-off | An ADR under `docs/adr/` |
-| Everything else you decided | The conversation, and nowhere else |
+| Термин: собственное слово проекта для вещи | `GLOSSARY.md`, встроенно, в момент, когда он закрывается |
+| Решение, которое трудно обратить, удивительно без контекста и является настоящим компромиссом | ADR под `docs/adr/` |
+| Всё остальное, что вы решили | Разговор, и больше нигде |
 
-That third row is the one that catches people out. `GLOSSARY.md` is only a glossary. It holds no implementation details, no [spec](https://www.aihero.dev/ai-coding-dictionary/spec), and no scratch notes. An ADR needs all three conditions at once, so most decisions do not qualify and most sessions produce none. A session that yields a sharper glossary and zero ADRs is working as designed, but it means most of what you agreed exists only in the [context window](https://www.aihero.dev/ai-coding-dictionary/context-window) you agreed it in. Hand that same conversation to [to-spec](https://aihero.dev/skills-to-spec) rather than [clearing](https://www.aihero.dev/ai-coding-dictionary/clearing) it.
+Третья строка та, на которой люди спотыкаются. `GLOSSARY.md` это только глоссарий. Он не держит детали реализации, [spec](https://www.aihero.dev/ai-coding-dictionary/spec) и черновые заметки. ADR нужны все три условия сразу, поэтому большинство решений не проходит, и большинство сессий не производит ни одного. Сессия, которая даёт более острый глоссарий и ноль ADR, работает как задумано, но это значит, что большая часть согласованного существует только в [окне контекста](https://www.aihero.dev/ai-coding-dictionary/context-window), в котором вы это согласовали. Передайте тот же разговор [to-spec](https://aihero.dev/skills-to-spec), а не [очищайте](https://www.aihero.dev/ai-coding-dictionary/clearing) его.
 
-The glossary is the main output. This skill builds domain language: the project's own words, agreed once, so you, the agent and your colleagues do not have to work them out again. Not everyone agrees that this improves agent performance. The strongest objection is that a term and its plain-English expansion get the same result from the [model](https://www.aihero.dev/ai-coding-dictionary/model), and that the vocabulary mainly shortens communication between the humans who share it. On that view the glossary is still valuable, but the value goes to the humans.
+Глоссарий основной вывод. Этот skill строит язык предметной области: собственные слова проекта, согласованные один раз, чтобы вам, агенту и коллегам не пришлось разбирать их заново. Не все согласны, что это улучшает производительность агента. Самое сильное возражение: термин и его развёртка простым английским дают от [модели](https://www.aihero.dev/ai-coding-dictionary/model) один и тот же результат, и что словарь в основном сокращает общение между людьми, которые им делятся. В этом взгляде глоссарий всё равно ценен, но ценность достаётся людям.
 
-## Common questions
+## Частые вопросы
 
-**Should I use this or `/wayfinder`?**
-Scope decides it. Use this for anything you can settle in one session; use [wayfinder](https://aihero.dev/skills-wayfinder) when the effort is too big to hold in one, and it charts the work as a map of decision [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket) first. Wayfinder is slower and denser, and reaching for it on a well-scoped feature is the common mistake. It does not replace this skill, and it can start a grilling session for the parts of the map that suit one.
+**Использовать это или `/wayfinder`?**
+Решает объём. Используйте это для всего, что можно закрыть за одну сессию; используйте [wayfinder](https://aihero.dev/skills-wayfinder), когда работа слишком большая, чтобы удержать её в одной, и он сначала чертит работу как карту decision [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket). Wayfinder медленнее и плотнее, и взять его на хорошо ограниченную фичу это обычная ошибка. Он не заменяет этот skill и может начать grilling-сессию для тех частей карты, которым она подходит.
 
-**It ran, but no `GLOSSARY.md` and no ADRs appeared.**
-There are two known causes. The first is that nothing qualified. ADRs need all three gates, and a session about a change with no new vocabulary has nothing to write. The second is a real bug. When the skill runs inside another orchestration layer (a spec-driven-development wrapper, a multi-agent framework, a rule that invokes it as a step in someone else's pipeline), users report that the file-writing half silently does not happen, while the interview still runs. The bug is filed and unfixed. If you are in that setup, check the working directory before you trust the session's output.
+**Он отработал, но ни `GLOSSARY.md`, ни ADR не появились.**
+Есть две известные причины. Первая: ничего не прошло. ADR нужны все три шлюза, и у сессии об изменении без нового словаря нечего записывать. Вторая: настоящий баг. Когда skill работает внутри другого слоя оркестрации (обёртка spec-driven-development, мультиагентный фреймворк, правило, которое вызывает его как шаг чужого пайплайна), пользователи сообщают, что половина записи файлов молча не происходит, тогда как интервью всё равно идёт. Баг заведён и не исправлен. Если вы в такой установке, проверьте рабочую директорию, прежде чем доверять выводу сессии.
 
-**It asked everything at once, with no recommendations, and never mentioned `GLOSSARY.md`.**
-That is the skill failing to load its two dependencies. Because `SKILL.md` is a one-line delegation, an agent that does not pick up [grilling](https://aihero.dev/skills-grilling) and [domain-modeling](https://aihero.dev/skills-domain-modeling) guesses at what grilling means, and you get every question at once with no structure. Partial loading is more confusing. `grilling` loads, `domain-modeling` does not, and you get a good interview with no paper trail. How often it happens depends on the model and the [effort](https://www.aihero.dev/ai-coding-dictionary/effort) level, and it is the most reported problem with this skill. If you suspect it, ask the agent directly which skills it loaded.
+**Он спросил всё сразу, без рекомендаций, и ни разу не упомянул `GLOSSARY.md`.**
+Так выглядит skill, который не загрузил две свои зависимости. Поскольку `SKILL.md` это однострочное делегирование, агент, который не подхватывает [grilling](https://aihero.dev/skills-grilling) и [domain-modeling](https://aihero.dev/skills-domain-modeling), гадает, что значит grilling, и вы получаете все вопросы сразу без структуры. Частичная загрузка ещё запутаннее. `grilling` загружается, `domain-modeling` нет, и вы получаете хорошее интервью без бумажного следа. Как часто это случается, зависит от модели и уровня [effort](https://www.aihero.dev/ai-coding-dictionary/effort), и это самая часто сообщаемая проблема с этим skill. Если подозреваете это, спросите агента напрямую, какие skill он загрузил.
 
-**Where did all my other decisions go?**
-Into the conversation only. This is the most serious open complaint about the skill. The glossary is not a spec, most answers do not earn an ADR, and no record links each resolved answer to a spec, a ticket and a test. Later steps soften precise answers (ordering guarantees, negative requirements, numeric defaults) into weaker prose, and the result can look complete while missing the thing you decided. For now, keep the session and feed it straight to [to-spec](https://aihero.dev/skills-to-spec). Then re-read the spec against your own answers rather than assuming it captured them.
+**Куда делись все мои остальные решения?**
+Только в разговор. Это самая серьёзная открытая претензия к skill. Глоссарий это не spec, большинство ответов не заслуживают ADR, и никакая запись не связывает каждый закрытый ответ со spec, ticket и тестом. Более поздние шаги смягчают точные ответы (гарантии порядка, негативные требования, числовые значения по умолчанию) в более слабую прозу, и результат может выглядеть полным, при этом упуская то, что вы решили. Пока что сохраняйте сессию и сразу скармливайте её [to-spec](https://aihero.dev/skills-to-spec). Затем перечитайте spec против своих ответов, а не предполагайте, что он их захватил.
 
-**Can I point it at an existing repo that has no docs at all?**
-Yes. This is the right skill for a codebase with no ADRs, no domain language and no design principles: invoke it and say "help me document my repo". Users often pair it with [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) for building or repairing a `GLOSSARY.md`. Expect to steer it. It reads code and asks you about what it finds, and you decide which of the words already in the codebase are the right ones.
+**Можно ли направить его на существующий репозиторий без документации совсем?**
+Да. Это правильный skill для кодовой базы без ADR, без языка предметной области и без принципов дизайна: вызовите его и скажите "help me document my repo". Пользователи часто сочетают его с [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture), чтобы построить или починить `GLOSSARY.md`. Ожидайте, что его придётся вести. Он читает код и спрашивает вас о том, что находит, а вы решаете, какие из уже лежащих в кодовой базе слов правильные.
 
-**What should I do when the session ends?**
-The skill's closing message is often open-ended, which is a known problem. In the main flow the answer is [to-spec](https://aihero.dev/skills-to-spec), in the same conversation. If the change is small enough to build immediately, go straight to [implement](https://aihero.dev/skills-implement) instead.
+**Что делать, когда сессия заканчивается?**
+Заключительное сообщение skill часто открытое, и это известная проблема. В основном потоке ответ [to-spec](https://aihero.dev/skills-to-spec), в том же разговоре. Если изменение достаточно мало, чтобы собрать его сразу, идите сразу на [implement](https://aihero.dev/skills-implement).
 
-**Why is it called that?**
-Nobody is happy with the name. There is an open suggestion to rename it `grill-domain-model`, which describes the behaviour more accurately. Nothing has moved on it. If a rename ever lands, the docs page moves with it and the URL changes.
+**Почему его так назвали?**
+Никто не доволен именем. Есть открытое предложение переименовать его в `grill-domain-model`, которое точнее описывает поведение. По нему ничего не сдвинулось. Если переименование когда-нибудь случится, страница документации переедет вместе с ним, и URL изменится.
 
-## It's working if
+## Работает, если
 
-- `GLOSSARY.md` changes *during* the session, term by term, rather than appearing in one lump at the end.
-- The glossary reads as pure vocabulary (your project's words with tight definitions) and contains no implementation detail or spec-like prose.
-- Questions the codebase can answer get answered by reading the codebase, not asked of you.
-- You get few or no ADRs, and the ones you get are decisions you would be annoyed to have to argue again.
-- It challenges a word you used because your existing glossary defines it differently.
+- `GLOSSARY.md` меняется *во время* сессии, термин за термином, а не появляется одним комом в конце.
+- Глоссарий читается как чистый словарь (слова вашего проекта с тесными определениями) и не содержит деталей реализации или прозы, похожей на spec.
+- Вопросы, на которые может ответить кодовая база, получают ответ чтением кодовой базы, а не вам.
+- Вы получаете мало ADR или ни одного, и те, что получаете, это решения, которые вам было бы неприятно снова отстаивать.
+- Он оспаривает слово, которое вы использовали, потому что существующий глоссарий определяет его иначе.
 
-## Where it fits
+## Где стоит
 
-`grill-with-docs` is the head of the main build chain:
+`grill-with-docs` это голова основной цепочки сборки:
 
 ```txt
 grill-with-docs → to-spec → to-tickets → implement → code-review → retro
 ```
 
-It comes before anything is written down as a spec. It produces the shared understanding and settled vocabulary that [to-spec](https://aihero.dev/skills-to-spec) then synthesises without interviewing you again. Its close neighbours are [grill-me](https://aihero.dev/skills-grill-me), the same interview with no repo and no files, and [domain-modeling](https://aihero.dev/skills-domain-modeling), the glossary-and-ADR discipline it drives; both use the [grilling](https://aihero.dev/skills-grilling) primitive for the interview. Upstream of it, [wayfinder](https://aihero.dev/skills-wayfinder) charts efforts too large for one session and can hand parts of the map back down to it. When you're unsure which skill or flow fits, [ask-matt](https://aihero.dev/skills-ask-matt) routes you.
+Он идёт до того, как что-либо записывают как spec. Он производит общее понимание и закрытый словарь, которые [to-spec](https://aihero.dev/skills-to-spec) затем синтезирует, не интервьюируя вас снова. Его близкие соседи [grill-me](https://aihero.dev/skills-grill-me), то же интервью без репозитория и без файлов, и [domain-modeling](https://aihero.dev/skills-domain-modeling), дисциплина глоссария и ADR, которую он ведёт; оба используют примитив [grilling](https://aihero.dev/skills-grilling) для интервью. Выше по течению [wayfinder](https://aihero.dev/skills-wayfinder) чертит работы слишком большие для одной сессии и может вернуть части карты вниз к нему. Когда вы не уверены, какой skill или поток подходит, [ask-matt](https://aihero.dev/skills-ask-matt) маршрутизирует вас.

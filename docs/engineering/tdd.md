@@ -1,94 +1,94 @@
-## What it does
+## Что делает
 
-`tdd` builds a feature or fixes a bug test-first: one failing test, then just enough code to pass it, then the next behaviour. It carries the standards that make that loop produce tests worth keeping: what a good test is, where tests go, what mocks are for, and the three anti-patterns that make a suite worthless.
+`tdd` строит фичу или чинит баг test-first: один падающий тест, затем ровно столько кода, чтобы он прошёл, затем следующее поведение. Он несёт стандарты, из-за которых этот цикл производит тесты, которые стоит оставить: что такое хороший тест, куда класть тесты, для чего нужны моки, и три антипаттерна, которые делают набор бесполезным.
 
-It writes no test at a seam you have not agreed to first. Before any test exists, it names the public boundaries it intends to test at and stops for your confirmation. Testing effort is finite, and this step spends it on the critical paths instead of on every edge case. `tdd` is also a **reference**, not a driver. It contains the rules of the loop, and something else (you, or [implement](https://aihero.dev/skills-implement)) runs the [session](https://www.aihero.dev/ai-coding-dictionary/session) that applies them.
+Он не пишет тест на шве, который вы сначала не согласовали. Прежде чем появится любой тест, он называет публичные границы, на которых собирается тестировать, и останавливается, чтобы вы подтвердили. Усилия на тестирование конечны, и этот шаг тратит их на критические пути, а не на каждый крайний случай. `tdd` также **справочник**, а не водитель. В нём правила цикла, а что-то другое (вы или [implement](https://aihero.dev/skills-implement)) ведёт [сессию](https://www.aihero.dev/ai-coding-dictionary/session), которая их применяет.
 
-## When to reach for it
+## Когда брать
 
-Type `/tdd`, or the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) reaches for it automatically when a task fits: building a feature or fixing a bug test-first, or when you say "red-green-refactor".
+Наберите `/tdd`, или [агент](https://www.aihero.dev/ai-coding-dictionary/agent) берёт его сам, когда задача подходит: строить фичу или чинить баг test-first, или когда вы говорите «red-green-refactor».
 
-Reach for it when there is a concrete behaviour to build, with an input and an observable output, and you want tests that survive a refactor.
+Берите, когда есть конкретное поведение, которое нужно построить, с входом и наблюдаемым выходом, и вы хотите тесты, которые переживут рефакторинг.
 
-| Your situation | Where to go |
+| Ваша ситуация | Куда идти |
 | --- | --- |
-| A behaviour with defined inputs and outputs (business logic, a request/response contract, a transformation, validation) | `tdd` |
-| The behaviour isn't pinned down yet | [to-spec](https://aihero.dev/skills-to-spec), which also agrees the test seams before any code is written |
-| The question is really the shape of the interface, not the tests | [codebase-design](https://aihero.dev/skills-codebase-design) |
-| You have a [spec](https://www.aihero.dev/ai-coding-dictionary/spec) or [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket) and want the whole build run for you | [implement](https://aihero.dev/skills-implement), which drives `tdd` per ticket |
-| Config, wiring, glue, type annotations, straight CRUD delegation | Nothing here fits well; see the open gap below |
+| Поведение с определёнными входами и выходами (бизнес-логика, контракт request/response, преобразование, валидация) | `tdd` |
+| Поведение ещё не закреплено | [to-spec](https://aihero.dev/skills-to-spec), который также согласовывает test seams до того, как пишется любой код |
+| Вопрос на самом деле про форму интерфейса, а не про тесты | [codebase-design](https://aihero.dev/skills-codebase-design) |
+| У вас есть [spec](https://www.aihero.dev/ai-coding-dictionary/spec) или [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket), и вы хотите, чтобы всю сборку прогнали за вас | [implement](https://aihero.dev/skills-implement), который ведёт `tdd` по каждому ticket |
+| Конфиг, wiring, glue, аннотации типов, прямая делегация CRUD | Ничего здесь хорошо не подходит; см. открытый пробел ниже |
 
-That last row is a real gap. The skill decides *where* the seams go, but nothing in it decides *whether* a change is worth the loop at all. If you run it on a change with no independent source of truth to assert against, you get a test that restates the implementation. That is the tautological anti-pattern the skill warns about, reached from the other direction. It is [issue #746](https://github.com/mattpocock/skills/issues/746), and it is open. Until it closes, you make that call yourself, or write the rule into your `CLAUDE.md`.
+Последняя строка это настоящий пробел. Skill решает, *куда* класть швы, но ничего в нём не решает, *стоит ли* изменение цикла вообще. Если запустить его на изменении без независимого источника истины, против которого можно утверждать, вы получите тест, который пересказывает реализацию. Это тавтологический антипаттерн, о котором skill предупреждает, достигнутый с другой стороны. Это [issue #746](https://github.com/mattpocock/skills/issues/746), и он открыт. Пока он не закрыт, этот вызов делаете вы, или записываете правило в свой `CLAUDE.md`.
 
-## Prerequisites
+## Что нужно заранее
 
-[codebase-design](https://aihero.dev/skills-codebase-design) needs to be installed. `tdd` used to carry its own deep-module and interface-design notes; v1.0 deleted them in favour of the shared skill, and `tdd` now uses its interface-design vocabulary. Nothing else; the skill is [stateless](https://www.aihero.dev/ai-coding-dictionary/stateless) and writes no files of its own.
+Нужно, чтобы был установлен [codebase-design](https://aihero.dev/skills-codebase-design). `tdd` раньше нёс собственные заметки про deep-module и дизайн интерфейса; в v1.0 их удалили в пользу общего skill, и `tdd` теперь использует его словарь дизайна интерфейса. Больше ничего; skill [stateless](https://www.aihero.dev/ai-coding-dictionary/stateless) и не пишет собственных файлов.
 
-## The loop, and the seam it runs at
+## Цикл и шов, на котором он идёт
 
-The skill rests on three terms.
+Skill стоит на трёх терминах.
 
-**Red-green.** Write the failing test, then only enough code to pass it. Do not write code for the test after next. There is no refactor phase. The skill dropped it in June 2026 because agents almost never performed it, and because review and implementation work better as separate sessions. Refactoring belongs to [code-review](https://aihero.dev/skills-code-review).
+**Red-green.** Написать падающий тест, затем только столько кода, чтобы он прошёл. Не писать код для теста после следующего. Фазы рефакторинга нет. Skill убрал её в июне 2026, потому что агенты почти никогда её не выполняли, и потому что review и реализация лучше работают как отдельные сессии. Рефакторинг принадлежит [code-review](https://aihero.dev/skills-code-review).
 
-**Vertical slice.** Write one test at one seam, then the minimal implementation, then repeat. The first cycle is a **[tracer bullet](https://www.aihero.dev/tracer-bullets)** that proves a single path end to end. The opposite is horizontal slicing: all the tests first, then all the code. Tests written in bulk verify *imagined* behaviour. They check the shape of things rather than what a user does, and they commit you to a test structure before you understand the implementation.
+**Вертикальный срез.** Написать один тест на одном шве, затем минимальную реализацию, затем повторить. Первый цикл это **[tracer bullet](https://www.aihero.dev/tracer-bullets)**, который доказывает один путь от начала до конца. Противоположность это горизонтальная нарезка: сначала все тесты, потом весь код. Тесты, написанные пачкой, проверяют *воображаемое* поведение. Они проверяют форму вещей, а не то, что делает пользователь, и фиксируют структуру тестов до того, как вы поняли реализацию.
 
-**Pre-agreed seam.** A seam is the public boundary you observe behaviour at without reaching inside. The rule has no exceptions. No test goes at an unconfirmed seam. In the full chain the seams are agreed earlier, during [to-spec](https://aihero.dev/skills-to-spec): "`/tdd` is told to only work at pre-agreed test seams, `/code-review` checks that only agreed-upon test seams were used." Invoked on its own, `tdd` asks you directly.
+**Заранее согласованный шов.** Шов это публичная граница, на которой вы наблюдаете поведение, не заглядывая внутрь. У правила нет исключений. Ни один тест не идёт на неподтверждённый шов. В полной цепочке швы согласуются раньше, во время [to-spec](https://aihero.dev/skills-to-spec): «`/tdd` is told to only work at pre-agreed test seams, `/code-review` checks that only agreed-upon test seams were used.» Вызванный сам по себе, `tdd` спрашивает вас напрямую.
 
-The three anti-patterns it is written to prevent:
+Три антипаттерна, которые он написан предотвращать:
 
-| Anti-pattern | The tell |
+| Антипаттерн | Признак |
 | --- | --- |
-| Implementation-coupled | The test breaks when you rename an internal function, though behaviour did not change. Mocked internal collaborators, asserted call counts, database queries used to verify instead of the interface. |
-| Tautological | The expected value is computed the way the code computes it, so the test passes by construction. Expected values have to come from somewhere else: a known-good literal, a worked example, the spec. |
-| Horizontal slicing | A batch of tests landed before any implementation. |
+| Implementation-coupled | Тест ломается, когда вы переименовываете внутреннюю функцию, хотя поведение не изменилось. Замоканные внутренние сотрудники, утверждённые счётчики вызовов, запросы к базе, которыми проверяют вместо интерфейса. |
+| Tautological | Ожидаемое значение вычисляется тем же способом, что и код, поэтому тест проходит по построению. Ожидаемые значения должны прийти откуда-то ещё: заведомо верный литерал, разобранный пример, spec. |
+| Horizontal slicing | Пачка тестов приземлилась до любой реализации. |
 
-Mocks are for system boundaries only: external APIs, time, randomness, sometimes the filesystem or the database. Never mock your own modules.
+Моки только для границ системы: внешние API, время, случайность, иногда файловая система или база. Никогда не мокайте собственные модули.
 
-## Common questions
+## Частые вопросы
 
-**Why doesn't it refactor? The description says "red-green-refactor".**
+**Почему он не рефакторит? В описании сказано «red-green-refactor».**
 
-Because the refactor step was removed and the description was not. The removal was deliberate. Agents almost never did the step, and keeping implementation and review in separate sessions works better. Whether the result still counts as TDD by the book matters less than whether the loop produces better code. The mismatch between the trigger phrase and the body is filed as [issue #589](https://github.com/mattpocock/skills/issues/589) and is still open, so "red-green-refactor" continues to work as a phrase that fires the skill. What you get is red-green, with refactoring in [code-review](https://aihero.dev/skills-code-review).
+Потому что шаг рефакторинга убрали, а описание нет. Удаление было сознательным. Агенты почти никогда не делали этот шаг, и держать реализацию и review в отдельных сессиях работает лучше. Важнее то, производит ли цикл лучший код, чем то, считается ли результат TDD по учебнику. Несовпадение между фразой-триггером и телом подано как [issue #589](https://github.com/mattpocock/skills/issues/589) и всё ещё открыто, поэтому «red-green-refactor» продолжает работать как фраза, которая запускает skill. Вы получаете red-green, а рефакторинг в [code-review](https://aihero.dev/skills-code-review).
 
-**It asked me to choose a test seam and I had no idea which to pick.**
+**Он попросил выбрать test seam, и я понятия не имел, какой брать.**
 
-This is the most-reported friction with the skill ([issue #607](https://github.com/mattpocock/skills/issues/607)). The prompt lists candidate seams by name only, with nothing about what each one catches or misses, so you are choosing between labels. There is no fix shipped yet. The practical workaround is to ask the agent for the trade-offs before answering: what does the component-level seam miss that the integration seam catches, and how much slower is it. It is also why the chain agrees seams up front in `to-spec`, where you have the whole feature in view rather than one prompt.
+Это самое частое трение со skill ([issue #607](https://github.com/mattpocock/skills/issues/607)). Промпт перечисляет кандидатов-швы только по имени, без ничего о том, что каждый ловит или пропускает, поэтому вы выбираете между ярлыками. Исправление ещё не вышло. Практический обход: попросить агента о компромиссах до ответа: что пропускает шов на уровне компонента, что ловит integration seam, и насколько он медленнее. Поэтому же цепочка согласует швы заранее в `to-spec`, где перед вами вся фича, а не один промпт.
 
-**It wrote the implementation before the test, even though the skill says red first.**
+**Он написал реализацию до теста, хотя skill говорит сначала red.**
 
-It happens. One user pushed the [model](https://www.aihero.dev/ai-coding-dictionary/model) on it and got an unusually honest answer: "I knew the skill said 'one test at a time, watch it fail for the right reason'. I read it. I just defaulted to my normal habit." The skill accepts this. No instruction makes an agent comply 100% of the time, and stricter wording restricts the agent's creativity for little gain. The loop is worth running even when the agent does not follow it strictly, because the results are still better overall. If strict adherence matters for a particular slice, watch the run rather than trusting the skill to enforce it.
+Так бывает. Один пользователь надавил на [модель](https://www.aihero.dev/ai-coding-dictionary/model) и получил необычно честный ответ: «I knew the skill said 'one test at a time, watch it fail for the right reason'. I read it. I just defaulted to my normal habit.» Skill это принимает. Никакая инструкция не заставляет агента слушаться на 100% времени, а более жёсткие формулировки ограничивают креативность агента за малый выигрыш. Цикл стоит гонять, даже когда агент не следует ему строго, потому что результаты всё равно лучше в целом. Если строгое следование важно для конкретного среза, смотрите прогон, а не полагайтесь на то, что skill это обеспечит.
 
-**Should it write browser or end-to-end tests first?**
+**Стоит ли ему сначала писать браузерные или end-to-end тесты?**
 
-Usually not, and the skill will not stop it. A user reported the agent writing a Playwright test first, then spending a long loop re-running it and concluding the *test* was broken for a feature that did not exist yet. Browser tests are slow enough that the red-green feedback loop stops paying for itself. State in your repo's `CLAUDE.md` that browser tests come after the behaviour works.
+Обычно нет, и skill его не остановит. Пользователь сообщил, что агент сначала написал тест Playwright, потом долго крутил цикл, перезапуская его, и решил, что сломан *тест*, для фичи, которой ещё не было. Браузерные тесты достаточно медленные, чтобы цикл red-green перестал себя окупать. Запишите в `CLAUDE.md` репозитория, что браузерные тесты идут после того, как поведение работает.
 
-**Does `/tdd` replace `/implement`, or the course's `/do-work`?**
+**`/tdd` заменяет `/implement` или `/do-work` из курса?**
 
-No. `/tdd` documents the methodology; `/implement` is a simple work→feedback→commit loop and is the direct stand-in for `/do-work`. The course's single `/do-work` step is now split across `/implement`, `/tdd` and `/code-review`. If you are asking which one to run against a ticket, the answer is almost always `/implement`.
+Нет. `/tdd` документирует методологию; `/implement` это простой цикл work, feedback, commit и прямая замена `/do-work`. Единственный шаг курса `/do-work` теперь разнесён по `/implement`, `/tdd` и `/code-review`. Если вы спрашиваете, какой из них гонять на ticket, ответ почти всегда `/implement`.
 
-**Where did the deep-modules and interface-design guidance go?**
+**Куда делись указания про deep-modules и дизайн интерфейса?**
 
-Into [codebase-design](https://aihero.dev/skills-codebase-design) in v1.0, generalised so several skills share one vocabulary. `refactoring.md` left at the same time; refactoring is now [code-review](https://aihero.dev/skills-code-review)'s job, and that skill carries the Fowler smell baseline.
+В [codebase-design](https://aihero.dev/skills-codebase-design) в v1.0, обобщённые так, чтобы несколько skills делили один словарь. `refactoring.md` ушёл тогда же; рефакторинг теперь работа [code-review](https://aihero.dev/skills-code-review), и этот skill несёт базовую линию запахов Фаулера.
 
-**Does it know about my other tickets?**
+**Он знает про мои другие tickets?**
 
-No. Run against one ticket, it can propose work that belongs to a sibling ticket, because it has no view of the rest of the issue graph ([issue #129](https://github.com/mattpocock/skills/issues/129)). This is not `tdd`'s job. Passing the spec alongside the ticket helps; right-sizing the tickets in the first place helps more.
+Нет. Запущенный на одном ticket, он может предложить работу, которая принадлежит соседнему ticket, потому что у него нет вида на остальной граф issues ([issue #129](https://github.com/mattpocock/skills/issues/129)). Это не работа `tdd`. Передать spec вместе с ticket помогает; правильно нарезать tickets с самого начала помогает сильнее.
 
-## It's working if
+## Работает, если
 
-- It stops and names the seams it intends to test at, and waits, before any test file exists.
-- One test appears, goes red, gets just enough code to pass, and only then does the next test appear, not a batch of tests followed by a batch of code.
-- Test names read as capabilities ("user can checkout with valid cart"), not as internals ("checkout calls paymentService.process").
-- Expected values in assertions are literals you can trace to the spec, not values recomputed the way the code computes them.
-- Renaming an internal function breaks nothing in the suite.
-- Mocks appear only at external boundaries (the payment API, the clock) and never around your own modules.
+- Он останавливается и называет швы, на которых собирается тестировать, и ждёт, прежде чем появится любой файл теста.
+- Появляется один тест, становится красным, получает ровно столько кода, чтобы пройти, и только потом появляется следующий тест, а не пачка тестов, за которой пачка кода.
+- Имена тестов читаются как возможности («user can checkout with valid cart»), а не как внутренности («checkout calls paymentService.process»).
+- Ожидаемые значения в утверждениях это литералы, которые вы можете проследить до spec, а не значения, пересчитанные тем же способом, что и код.
+- Переименование внутренней функции ничего не ломает в наборе.
+- Моки появляются только на внешних границах (payment API, часы) и никогда вокруг ваших собственных модулей.
 
-## Where it fits
+## Где стоит
 
-`tdd` runs inside the build step of the main chain; it is not a step of its own:
+`tdd` идёт внутри шага сборки основной цепочки; это не отдельный шаг сам по себе:
 
 ```txt
 grill-with-docs → to-spec → to-tickets → implement → code-review → retro
 ```
 
-[to-spec](https://aihero.dev/skills-to-spec) agrees the test seams up front, [implement](https://aihero.dev/skills-implement) drives `tdd` per ticket, and [code-review](https://aihero.dev/skills-code-review) checks afterwards that only the agreed seams were used, and owns the refactoring `tdd` no longer does. Its other neighbour is [codebase-design](https://aihero.dev/skills-codebase-design), the shared source of the seam and deep-module vocabulary that `tdd` uses. You can also reach for it on its own, whenever there is a concrete behaviour to build and no full spec in play. When you are unsure which skill fits your situation, [ask-matt](https://aihero.dev/skills-ask-matt) routes you.
+[to-spec](https://aihero.dev/skills-to-spec) согласует test seams заранее, [implement](https://aihero.dev/skills-implement) ведёт `tdd` по каждому ticket, а [code-review](https://aihero.dev/skills-code-review) потом проверяет, что использовались только согласованные швы, и владеет рефакторингом, который `tdd` больше не делает. Другой его сосед это [codebase-design](https://aihero.dev/skills-codebase-design), общий источник словаря швов и deep-module, который использует `tdd`. Его можно взять и отдельно, всякий раз, когда есть конкретное поведение, которое нужно построить, и нет полного spec в игре. Когда неясно, какой skill подходит вашей ситуации, [ask-matt](https://aihero.dev/skills-ask-matt) вас проводит.

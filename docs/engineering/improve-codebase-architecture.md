@@ -1,113 +1,113 @@
-## What it does
+## Что делает
 
-`improve-codebase-architecture` surveys a codebase for **deepening opportunities**. These are places where a shallow module (an interface nearly as complex as the thing it hides) could become a deep one. It writes them up as a self-contained HTML report, and then [grills](https://www.aihero.dev/ai-coding-dictionary/grilling) you through the one you pick.
+`improve-codebase-architecture` обследует кодовую базу на **возможности углубить модули**. Это места, где мелкий модуль (интерфейс почти такой же сложный, как то, что он прячет) мог бы стать глубоким. Он записывает их в самодостаточный HTML-отчёт, а затем проводит [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) по тому кандидату, которого вы выберете.
 
-It never changes the code. The whole run produces a conversation and one HTML file in your OS temp directory. You do the refactor later, in a separate [session](https://www.aihero.dev/ai-coding-dictionary/session), through the normal build flow. This makes it a survey, not a refactoring tool, so you can run it on a codebase you are not ready to touch yet.
+Он никогда не меняет код. Весь прогон производит разговор и один HTML-файл во временной директории ОС. Рефакторинг вы делаете позже, в отдельной [сессии](https://www.aihero.dev/ai-coding-dictionary/session), через обычный поток сборки. Поэтому это обследование, а не инструмент рефакторинга, и его можно запускать на кодовой базе, которую вы ещё не готовы трогать.
 
-Two filters stop the report from becoming generic cleanup advice. First, every candidate must pass the **deletion test**: if you removed this module, would its complexity move behind a smaller interface, or spread across the callers? Only the first case gets a card. Second, unless you point it at a specific area, it reads recent commit history first and focuses the scan on paths that change often. A deepening in code that nobody touches is a refactor that never pays back.
+Два фильтра не дают отчёту стать общим советом "почистить код". Во-первых, каждый кандидат должен пройти **тест удаления**: если убрать этот модуль, его сложность уйдёт за меньший интерфейс или размажется по вызывающим? Карточку получает только первый случай. Во-вторых, если вы не указали конкретную область, он сначала читает недавнюю историю коммитов и фокусирует скан на путях, которые часто меняются. Углубление в коде, который никто не трогает, это рефакторинг, который никогда не окупается.
 
-## When to reach for it
+## Когда брать
 
-You invoke this by typing `/improve-codebase-architecture`; the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) will not reach for it on its own.
+Вы вызываете это, набрав `/improve-codebase-architecture`; [агент](https://www.aihero.dev/ai-coding-dictionary/agent) не возьмёт его сам.
 
-It is not a step in the main build loop. You run it periodically to queue up more work that improves the codebase. People use it in four situations:
+Это не шаг основного цикла сборки. Его запускают периодически, чтобы поставить в очередь работу, которая улучшает кодовую базу. Люди используют его в четырёх ситуациях:
 
-| Situation | How it is used |
+| Ситуация | Как используется |
 | --- | --- |
-| Routine upkeep | Run it every few days, or when you have a spare moment, so the structure does not decay between features. |
-| Before a big build | Point it at the [spec](https://www.aihero.dev/ai-coding-dictionary/spec) and ask "how can we make this change easy?" This is the most effective prompt for it. |
-| Brownfield audit | Run it on a large, unstructured or [vibe-coded](https://www.aihero.dev/ai-coding-dictionary/vibe-coding) repo to find out what shape it is in. |
-| Legacy test work | Use it to find the missing seams before you write tests against untestable code. |
+| Обычный уход | Запускайте раз в несколько дней или когда есть свободная минута, чтобы структура не деградировала между фичами. |
+| Перед большой сборкой | Направьте его на [spec](https://www.aihero.dev/ai-coding-dictionary/spec) и спросите "how can we make this change easy?" Это самый эффективный промпт для него. |
+| Аудит brownfield | Запустите на большом, бесструктурном или [vibe-coded](https://www.aihero.dev/ai-coding-dictionary/vibe-coding) репозитории, чтобы понять, в какой он форме. |
+| Работа над тестами legacy | Используйте, чтобы найти недостающие швы, прежде чем писать тесты против нетестируемого кода. |
 
-Where it is confusable with siblings:
+Где его легко спутать с соседними skills:
 
-- To design one module you have already chosen, use [codebase-design](https://aihero.dev/skills-codebase-design). This skill finds the module to work on, and `codebase-design` is where you design it.
-- For a whole effort too big to hold in one session, use [wayfinder](https://aihero.dev/skills-wayfinder).
-- For "this specific thing is broken," use [diagnosing-bugs](https://aihero.dev/skills-diagnosing-bugs). It sends you back here when the real finding is that there is no good seam to lock the bug down.
+- Чтобы спроектировать один уже выбранный модуль, используйте [codebase-design](https://aihero.dev/skills-codebase-design). Этот skill находит модуль, над которым работать, а `codebase-design` это место, где вы его проектируете.
+- Для работы, слишком большой для одной сессии, используйте [wayfinder](https://aihero.dev/skills-wayfinder).
+- Для "эта конкретная вещь сломана" используйте [diagnosing-bugs](https://aihero.dev/skills-diagnosing-bugs). Он возвращает вас сюда, когда настоящая находка в том, что нет хорошего шва, чтобы зафиксировать баг.
 
-## Prerequisites
+## Что нужно заранее
 
-None to run it. If `GLOSSARY.md` or ADRs in `docs/adr/` exist, it reads them and uses your domain's own nouns. A candidate then reads as "deepen the Order intake module," not "refactor the FooBarHandler."
+Чтобы запустить, ничего. Если существуют `GLOSSARY.md` или ADR в `docs/adr/`, он их читает и использует существительные вашей предметной области. Тогда кандидат читается как "углубить модуль приёма Order", а не "отрефакторить FooBarHandler".
 
-It writes in two places. The report goes to `<tmpdir>/architecture-review-<timestamp>.html`, outside the repo. During the grilling loop it adds or sharpens terms in `GLOSSARY.md`, and creates that file if it does not exist. It also offers to record a rejected candidate as an ADR, so a future run does not suggest it again.
+Он пишет в два места. Отчёт идёт в `<tmpdir>/architecture-review-<timestamp>.html`, вне репозитория. Во время цикла grilling он добавляет или уточняет термины в `GLOSSARY.md` и создаёт этот файл, если его нет. Он также предлагает записать отвергнутого кандидата как ADR, чтобы будущий прогон снова его не предлагал.
 
-## Depth, and the report that hunts for it
+## Глубина и отчёт, который её ищет
 
-The skill rests on one idea: **depth**. A deep module puts a lot of behaviour behind a small, stable interface. A shallow module exposes its implementation through an interface nearly as wide as the code beneath it. The report looks for three forms of shallowness:
+Skill опирается на одну идею: **depth**. Глубокий модуль кладёт много поведения за маленький стабильный интерфейс. Мелкий модуль раскрывает реализацию через интерфейс почти такой же широкий, как код под ним. Отчёт ищет три формы мелкости:
 
-- Pure functions extracted only for testability, while the real bugs are in how callers use them (no **locality**).
-- Modules that leak across their **seams**.
-- A concept you cannot understand without opening five files.
+- Чистые функции, вынесенные только ради тестируемости, тогда как настоящие баги в том, как их используют вызывающие (нет **locality**).
+- Модули, которые протекают через свои **seams**.
+- Понятие, которое нельзя понять, не открыв пять файлов.
 
-For each one, it proposes the deepening that fixes it.
+Для каждого он предлагает углубление, которое это чинит.
 
-Each candidate is a card with the files involved, the friction, a plain-English solution, the benefit in terms of **locality** and **leverage**, a before/after diagram, and a strength badge.
+Каждый кандидат это карточка с затронутыми файлами, трением, решением простым языком, пользой в терминах **locality** и **leverage**, диаграммой до/после и бейджем силы.
 
-| Badge | What it means for you |
+| Бейдж | Что он значит для вас |
 | --- | --- |
-| `Strong` | The deletion test passes clearly and the friction is real. Take these seriously. |
-| `Worth exploring` | Plausible deepening, but the payoff depends on where the code is going next. |
-| `Speculative` | Included for completeness. You can ignore most of these. |
+| `Strong` | Тест удаления проходит явно, и трение настоящее. Относитесь к таким всерьёз. |
+| `Worth exploring` | Правдоподобное углубление, но выигрыш зависит от того, куда код пойдёт дальше. |
+| `Speculative` | Включено для полноты. Большую часть таких можно игнорировать. |
 
-The report ends with a **Top recommendation**, the candidate it would do first. Then the skill stops and asks which candidate you want to explore. At that point you have decided nothing, and no code has changed.
+Отчёт заканчивается **Top recommendation**, кандидатом, которого он сделал бы первым. Затем skill останавливается и спрашивает, какого кандидата вы хотите разобрать. В этот момент вы ещё ничего не решили, и код не изменился.
 
-## What happens after you pick one
+## Что происходит после выбора
 
-When you pick a candidate, a [grilling](https://aihero.dev/skills-grilling) session starts on it. It covers the constraints, what goes behind the seam, which tests survive, and what the deepened interface should look like. The output of that session is a decision, not a diff. From there the normal flow applies: take the decision into [to-spec](https://aihero.dev/skills-to-spec), then [to-tickets](https://aihero.dev/skills-to-tickets), then [implement](https://aihero.dev/skills-implement).
+Когда вы выбираете кандидата, по нему стартует сессия [grilling](https://aihero.dev/skills-grilling). Она покрывает ограничения, что уходит за шов, какие тесты выживают и как должен выглядеть углублённый интерфейс. Выход этой сессии: решение, а не diff. Дальше действует обычный поток: возьмите решение в [to-spec](https://aihero.dev/skills-to-spec), затем [to-tickets](https://aihero.dev/skills-to-tickets), затем [implement](https://aihero.dev/skills-implement).
 
-## Common questions
+## Частые вопросы
 
-**It grilled me for an hour about one idea instead of showing me options. Can I turn that off?**
+**Он час меня допрашивал про одну идею вместо того, чтобы показать варианты. Можно это выключить?**
 
-Yes. Say so when you invoke it ("don't grill me, just show the report"). This is the most common complaint about the skill. One user liked it as "a convenient way to get a thorough analysis of improvements," but after the grilling loop was added, found it "borderline unusable." In their sessions it proposed a single solution and then asked "10's or 100's of questions." The design intent is that the report comes first, and the grilling starts only on a candidate you chose. But weaker [models](https://www.aihero.dev/ai-coding-dictionary/model) skip straight to an interview about the first idea they had. Results in that thread vary a lot by model. It is an open issue, and the skill does not yet have a documented no-grill mode.
+Да. Скажите об этом при вызове ("don't grill me, just show the report"). Это самая частая жалоба на skill. Одному пользователю он нравился как "a convenient way to get a thorough analysis of improvements", но после добавления цикла grilling он нашёл его "borderline unusable". В его сессиях skill предлагал одно решение и затем задавал "10's or 100's of questions". Замысел в том, что сначала идёт отчёт, а grilling стартует только по выбранному вами кандидату. Но более слабые [модели](https://www.aihero.dev/ai-coding-dictionary/model) сразу переходят к интервью про первую пришедшую идею. Результаты в том треде сильно зависят от модели. Issue открыт, и у skill пока нет документированного режима без grilling.
 
-**The report opened as unstyled raw HTML with no diagrams. What happened?**
+**Отчёт открылся как нестилизованный сырой HTML без диаграмм. Что случилось?**
 
-The report loads Tailwind and Mermaid from CDNs, so it needs network access when you open it. If something blocks those scripts, the page breaks with no error. In the reported case, a security hook required SRI hashes. The agent added them, but the CDN served different bytes to the browser than to the `curl` that computed the hash, so the browser blocked the script. Offline and locked-down environments have the same problem. The agent cannot see it, because it never renders the page. As a workaround, ask for inline CSS and hand-built SVG diagrams instead of the CDN setup. This is an open issue.
+Отчёт грузит Tailwind и Mermaid с CDN, поэтому при открытии ему нужен сетевой доступ. Если что-то блокирует эти скрипты, страница ломается без ошибки. В сообщённом случае security hook требовал SRI-хеши. Агент их добавил, но CDN отдал браузеру другие байты, чем `curl`, который считал хеш, поэтому браузер заблокировал скрипт. У офлайн и закрытых сред та же проблема. Агент её не видит, потому что никогда не рендерит страницу. Как обходной путь попросите inline CSS и вручную собранные SVG-диаграммы вместо схемы с CDN. Issue открыт.
 
-**It gave me twelve candidates. Do I work through them in the same session or start a new one?**
+**Он дал мне двенадцать кандидатов. Разбирать их в той же сессии или начать новую?**
 
-Use one candidate per session. If you work through several in one conversation, the [context window](https://www.aihero.dev/ai-coding-dictionary/context-window) fills with the report, the grilling, the domain-model edits and the code changes all at once. The report is only a temp file, so carry the candidate forward, not the file. Pick one, grill it, and take the decision into `/to-spec`. Turn the rest into [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket) that you can pick up separately later. Put the chosen improvement into a spec instead of going straight to implementation. People ask this often, and the skill itself documents no workflow for it.
+Один кандидат на сессию. Если разбирать несколько в одном разговоре, [окно контекста](https://www.aihero.dev/ai-coding-dictionary/context-window) заполняется отчётом, grilling, правками модели предметной области и изменениями кода сразу. Отчёт это только временный файл, поэтому дальше несите кандидата, а не файл. Выберите одного, проведите grilling, возьмите решение в `/to-spec`. Остальных превратите в [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket), которые можно взять отдельно позже. Выбранное улучшение кладите в spec, а не идите сразу в реализацию. Об этом часто спрашивают, и сам skill не документирует для этого процесс.
 
-**How should I prompt it?**
+**Как его промптить?**
 
-Prompt it with the next thing you are building. If a big build is coming up, point it at the spec and ask "how can we make this change easy?" A run with no prompt looks for hot spots on its own. That is fine for routine upkeep, but a direction makes the report actionable.
+Промптите следующим, что собираетесь строить. Если впереди большая сборка, направьте его на spec и спросите "how can we make this change easy?" Прогон без промпта сам ищет горячие точки. Для обычного ухода это нормально, но направление делает отчёт применимым.
 
-**Does it work on a large legacy codebase?**
+**Работает ли он на большой legacy-кодовой базе?**
 
-Partly. It works well on big existing codebases that lack consistent structure, and it is the recommended upkeep tool after any one-time structural setup. But users with out-of-control projects report it "helped a little but still doesn't seem to cut it." One developer with an eight-year-old legacy codebase reported that the model went in circles, though the same skill produces a clean graph on a tidy repo. There is no dedicated `/refactor` skill for that case yet. If the codebase has no shared vocabulary, run [grill-with-docs](https://aihero.dev/skills-grill-with-docs) first to create one. That usually makes this skill's output much better.
+Частично. Он хорошо работает на больших существующих кодовых базах без единообразной структуры и является рекомендуемым инструментом ухода после любой разовой структурной настройки. Но пользователи с вышедшими из-под контроля проектами сообщают, что он "helped a little but still doesn't seem to cut it". Один разработчик с восьмилетней legacy-кодовой базой сообщил, что модель ходила кругами, хотя тот же skill даёт чистый граф на аккуратном репозитории. Отдельного skill `/refactor` для этого случая пока нет. Если у кодовой базы нет общего словаря, сначала запустите [grill-with-docs](https://aihero.dev/skills-grill-with-docs), чтобы его создать. Обычно это сильно улучшает выход этого skill.
 
-**How is this different from `/codebase-design`?**
+**Чем это отличается от `/codebase-design`?**
 
-`/codebase-design` is a reference, not a session driver. It supplies the vocabulary (module, interface, depth, seam, adapter, leverage, locality), and this skill uses it. If you give a fresh agent `/codebase-design` as the task, it fails in a known way. It has no process of its own to follow, so the agent invents one, explores the code again, and runs for a very long time before it asks you anything. Run this skill, and let it use that one.
+`/codebase-design` это справочник, а не водитель сессии. Он даёт словарь (module, interface, depth, seam, adapter, leverage, locality), и этот skill им пользуется. Если дать свежему агенту `/codebase-design` как задачу, он падает известным образом. У него нет собственного процесса, поэтому агент его изобретает, снова исследует код и очень долго работает, прежде чем что-то спросить. Запускайте этот skill и позволяйте ему пользоваться тем.
 
-**Will it ever tell me the codebase is fine?**
+**Скажет ли он когда-нибудь, что кодовая база в порядке?**
 
-Rarely, so know that before you start. The skill exists to output findings, so it tends to produce candidates instead of concluding that nothing is wrong. Use the strength badges to correct for this. If every candidate in a report is `Speculative`, the skill found nothing.
+Редко, поэтому знайте это до старта. Skill существует, чтобы выдавать находки, поэтому он склонен производить кандидатов, а не заключать, что ничего не сломано. Поправляйте это бейджами силы. Если каждый кандидат в отчёте `Speculative`, skill ничего не нашёл.
 
-**Does it work in Codex or another harness?**
+**Работает ли он в Codex или другом harness?**
 
-Partly. The exploration step names Claude Code's `Agent` tool with `subagent_type=Explore` directly. A [harness](https://www.aihero.dev/ai-coding-dictionary/harness) without that tool may skip the parallel exploration instead of using its own equivalent. The skill still runs, but the scan is less thorough. Someone has proposed a harness-neutral rewrite, but it is not merged.
+Частично. Шаг исследования прямо называет инструмент `Agent` у Claude Code с `subagent_type=Explore`. [Harness](https://www.aihero.dev/ai-coding-dictionary/harness) без этого инструмента может пропустить параллельное исследование вместо того, чтобы использовать свой аналог. Skill всё равно запускается, но скан менее тщательный. Кто-то предложил harness-нейтральное переписывание, но оно не слито.
 
-**How do I actually implement deep modules in TypeScript?**
+**Как на самом деле реализовать глубокие модули в TypeScript?**
 
-The skill does not ship a good answer. People often ask for a `TYPESCRIPT.md` with concrete file and module layouts for the principles, and it does not exist. The skill tells you where a deepening belongs and what goes behind the seam. You must turn that into a package or directory structure yourself.
+Skill не поставляет хороший ответ. Люди часто просят `TYPESCRIPT.md` с конкретными раскладками файлов и модулей под принципы, и его нет. Skill говорит, где должно быть углубление и что уходит за шов. Превратить это в структуру пакетов или каталогов должны вы сами.
 
-## It's working if
+## Работает, если
 
-- The candidates name your domain's concepts, not invented class names: "the Order intake module," not "the FooBarHandler."
-- The candidates are in files you edited recently, not in parts of the repo nobody touches.
-- No code changed during the run. The only new file is the HTML report in your temp directory.
-- It stops after the report and asks which candidate you want. It does not continue on its own.
-- Each card explains the payoff as locality or leverage, and says which tests get simpler, not just "this is cleaner."
-- When you reject a candidate for a lasting reason, it offers to record an ADR, so the next run does not suggest it again.
+- Кандидаты называют понятия вашей предметной области, а не выдуманные имена классов: "модуль приёма Order", а не "FooBarHandler".
+- Кандидаты в файлах, которые вы недавно правили, а не в частях репозитория, которые никто не трогает.
+- Во время прогона код не изменился. Единственный новый файл: HTML-отчёт во временной директории.
+- Он останавливается после отчёта и спрашивает, какого кандидата вы хотите. Сам дальше не идёт.
+- Каждая карточка объясняет выигрыш как locality или leverage и говорит, какие тесты станут проще, а не только "это чище".
+- Когда вы отвергаете кандидата по устойчивой причине, он предлагает записать ADR, чтобы следующий прогон снова его не предлагал.
 
-## Where it fits
+## Где стоит
 
-`improve-codebase-architecture` is **periodic maintenance**. You run it every few days, outside any chain, to queue up work, not to do it. Its neighbours:
+`improve-codebase-architecture` это **периодическое обслуживание**. Его запускают раз в несколько дней, вне любой цепочки, чтобы поставить работу в очередь, а не выполнить её. Его соседи:
 
-- [codebase-design](https://aihero.dev/skills-codebase-design) owns the depth-and-seam vocabulary that every candidate uses.
-- [grilling](https://aihero.dev/skills-grilling) walks the decision tree after you choose a candidate.
-- [domain-modeling](https://aihero.dev/skills-domain-modeling) keeps `GLOSSARY.md` and the ADRs current as you make the decision.
+- [codebase-design](https://aihero.dev/skills-codebase-design) владеет словарём глубины и швов, которым пользуется каждый кандидат.
+- [grilling](https://aihero.dev/skills-grilling) проходит дерево решений после того, как вы выбрали кандидата.
+- [domain-modeling](https://aihero.dev/skills-domain-modeling) держит `GLOSSARY.md` и ADR актуальными, пока вы принимаете решение.
 
-Its output is an idea, which goes back into the main build flow at [grill-with-docs](https://aihero.dev/skills-grill-with-docs) or [to-spec](https://aihero.dev/skills-to-spec). Its counterpart at the end of the main flow is [retro](https://aihero.dev/skills-retro). This skill improves the code the agent works in, and `retro` improves the environment around it (checks, standards, steering files) after a build. For which skill fits a situation, [ask-matt](https://aihero.dev/skills-ask-matt) is the router over the whole set.
+Его выход: идея, которая возвращается в основной поток сборки на [grill-with-docs](https://aihero.dev/skills-grill-with-docs) или [to-spec](https://aihero.dev/skills-to-spec). Его пара в конце основного потока: [retro](https://aihero.dev/skills-retro). Этот skill улучшает код, в котором работает агент, а `retro` после сборки улучшает среду вокруг него (проверки, стандарты, steering-файлы). Какой skill подходит к ситуации, маршрутизирует [ask-matt](https://aihero.dev/skills-ask-matt) по всему набору.

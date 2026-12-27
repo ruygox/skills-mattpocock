@@ -1,73 +1,73 @@
-## What it does
+## Что делает
 
-`research` answers a question by reading the sources that own the answer, then leaves a cited Markdown file in the repo. It works only from **[primary sources](https://www.aihero.dev/ai-coding-dictionary/primary-source)**: official docs, source code, specs, first-party APIs. It follows every claim back to the source that owns it, so it will not repeat a blog post's account of an API when the API's own docs are reachable.
+`research` отвечает на вопрос, читая источники, которые владеют ответом, затем оставляет в репозитории процитированный Markdown-файл. Он работает только с **[primary sources](https://www.aihero.dev/ai-coding-dictionary/primary-source)**: официальная документация, исходный код, specs, first-party API. Он ведёт каждое утверждение обратно к источнику, который им владеет, поэтому не повторит рассказ блога про API, когда доступна собственная документация API.
 
-It does not answer you in the conversation. The output is a file, written where the repo already keeps such notes, with a link on each claim. You get a document you can react to, hand to another agent, or throw away, rather than an answer that is gone when the [session](https://www.aihero.dev/ai-coding-dictionary/session) ends.
+Он не отвечает вам в разговоре. Выход это файл, записанный туда, где репозиторий уже хранит такие заметки, со ссылкой на каждом утверждении. Вы получаете документ, на который можно реагировать, отдать другому агенту или выбросить, а не ответ, который пропадает, когда [сессия](https://www.aihero.dev/ai-coding-dictionary/session) заканчивается.
 
-## When to reach for it
+## Когда брать
 
-Type `/research`, or the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) reaches for it automatically when a task turns into reading legwork.
+Наберите `/research`, или [агент](https://www.aihero.dev/ai-coding-dictionary/agent) берёт его сам, когда задача превращается в чтение как рутинную работу.
 
-Reach for it when the next step is *finding something out* from outside the working directory (how a third-party API behaves, what a spec says, whether a version claim holds), and you'd rather not stall your own thread doing the reading. What you need decides which skill:
+Берите, когда следующий шаг это *выяснить что-то* извне рабочего каталога (как ведёт себя сторонний API, что говорит spec, держится ли утверждение про версию), и вы предпочли бы не тормозить свой тред этим чтением. То, что вам нужно, решает, какой skill:
 
-| What you need | Reach for |
+| Что вам нужно | Что брать |
 | --- | --- |
-| An external fact a decision is waiting on | `research` |
-| A decision made *with* you, by interview | [grilling](https://aihero.dev/skills-grilling) |
-| A durable architecture decision, written into `GLOSSARY.md` and ADRs | [grill-with-docs](https://aihero.dev/skills-grill-with-docs) |
-| To find out whether an approach works in your codebase | [prototype](https://aihero.dev/skills-prototype) |
-| A plan too big to hold in one session | [wayfinder](https://aihero.dev/skills-wayfinder) |
+| Внешний факт, которого ждёт решение | `research` |
+| Решение, принятое *с* вами, через интервью | [grilling](https://aihero.dev/skills-grilling) |
+| Устойчивое архитектурное решение, записанное в `GLOSSARY.md` и ADR | [grill-with-docs](https://aihero.dev/skills-grill-with-docs) |
+| Выяснить, работает ли подход в вашей кодовой базе | [prototype](https://aihero.dev/skills-prototype) |
+| План, слишком большой, чтобы удержать в одной сессии | [wayfinder](https://aihero.dev/skills-wayfinder) |
 
-The line between `research` and `grill-with-docs` is the **shelf life of what comes back**. Research produces short-lived facts, such as what this library's auth mechanism does as of this week. An ADR records a decision you keep. If what you are producing is a decision rather than a fact, you are [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling), not researching.
+Граница между `research` и `grill-with-docs` это **срок жизни того, что возвращается**. Research производит короткоживущие факты, например что делает механизм auth этой библиотеки на этой неделе. ADR записывает решение, которое вы оставляете. Если вы производите решение, а не факт, вы делаете [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling), а не research.
 
-## Delegated legwork
+## Делегированная рутина
 
-The reading runs as a **background agent**. You keep working while it follows each claim to its primary source, writes one Markdown file, and reports back. Research is legwork you delegate, not thinking you outsource. You get a document to grill, plan, or design against, and you still make the decision.
+Чтение идёт как **background agent**. Вы продолжаете работать, пока он ведёт каждое утверждение к его primary source, пишет один Markdown-файл и отчитывается. Research это рутина, которую вы делегируете, а не мышление, которое вы отдаёте на аутсорс. Вы получаете документ, с которым можно делать grilling, планировать или проектировать, и решение по-прежнему принимаете вы.
 
-Nothing stops the background agent from spawning another background agent of its own. This is the skill's best-documented problem.
+Ничто не мешает background agent породить ещё один background agent от себя. Это самая подробно задокументированная проблема skill.
 
-The repo decides where the file goes, not the skill. It follows whatever convention already exists for notes. If there is none, it picks a sensible place and tells you where. It writes one file per run.
+Куда класть файл, решает репозиторий, а не skill. Он следует любой уже существующей договорённости для заметок. Если её нет, он выбирает разумное место и говорит вам, куда положил. Он пишет один файл за прогон.
 
-## Common questions
+## Частые вопросы
 
-**It spawned a second research agent. Is that meant to happen?**
+**Он породил второго research-агента. Так и должно быть?**
 
-No. This is an open bug, [issue #530](https://github.com/mattpocock/skills/issues/530). The skill tells its caller to spin up a background agent but does not restrict the agent type. So the caller spawns a `general-purpose` agent, which has the `Agent` tool and the same instructions, and follows them again. One reporter measured a single research task costing roughly 450k [tokens](https://www.aihero.dev/ai-coding-dictionary/token) across three overlapping runs, and the duplicate finished half an hour later where the user could not see it. It also happens outside Claude Code. Users confirmed the same nesting in Codex with GPT-5.6-sol. There is no shipped fix. Users have patched their own installed copy with a line telling an agent that is already a [subagent](https://www.aihero.dev/ai-coding-dictionary/subagent) to do the work itself, That helps, but it is only an instruction, not a structural fix. After you invoke the skill, watch your background task list and stop the duplicate.
+Нет. Это открытый баг, [issue #530](https://github.com/mattpocock/skills/issues/530). Skill говорит вызывающему запустить background agent, но не ограничивает тип агента. Поэтому вызывающий порождает агента `general-purpose`, у которого есть инструмент `Agent` и те же инструкции, и он следует им снова. Один автор отчёта измерил, что одна research-задача стоила примерно 450k [токенов](https://www.aihero.dev/ai-coding-dictionary/token) на трёх перекрывающихся прогонах, и дубликат закончился через полчаса там, где пользователь его не видел. Это происходит и вне Claude Code. Пользователи подтвердили ту же вложенность в Codex с GPT-5.6-sol. Исправление не вышло. Пользователи патчили свою установленную копию строкой, которая велит агенту, уже являющемуся [subagent](https://www.aihero.dev/ai-coding-dictionary/subagent), делать работу самому. Это помогает, но это только инструкция, а не структурное исправление. После вызова skill смотрите список background-задач и останавливайте дубликат.
 
-The opposite failure also happens. If your own global instructions forbid an agent from re-delegating work, the background agent declines the task, and the skill does nothing without telling you.
+Бывает и противоположный отказ. Если ваши глобальные инструкции запрещают агенту снова делегировать работу, background agent отказывается от задачи, и skill ничего не делает, не сообщая вам.
 
-**Where should the file live, and should I commit it?**
+**Где должен жить файл, и стоит ли его коммитить?**
 
-The skill puts the file where the repo already keeps notes and has no further opinion. The community view is mostly settled: keep ADRs, not research files. One Discord thread on this question put it most clearly: "ADRs yes. Everything else archive or delete after done. It otherwise becomes cruft of work and can poison future repo reads if you've drifted away from the spec/research." A research file records what was true on the day it was written, so a stale one is worse than none. On balance, these files don't belong in git, and there is no standard home for them. People use Obsidian, a separate knowledge repo, or the issue tracker instead.
+Skill кладёт файл туда, где репозиторий уже хранит заметки, и дальше не высказывается. Мнение сообщества в основном сложилось: оставляйте ADR, а не research-файлы. Одна ветка в Discord на этот вопрос сказала яснее всего: «ADRs yes. Everything else archive or delete after done. It otherwise becomes cruft of work and can poison future repo reads if you've drifted away from the spec/research.» Research-файл записывает то, что было верно в день написания, поэтому устаревший хуже, чем никакого. В целом эти файлы не принадлежат git, и стандартного дома для них нет. Люди используют Obsidian, отдельный knowledge-репозиторий или трекер issues вместо этого.
 
-**What counts as a "high-trust" primary source, and who decides?**
+**Что считается «high-trust» primary source, и кто это решает?**
 
-The [model](https://www.aihero.dev/ai-coding-dictionary/model) does. The skill names the *kinds* of source that qualify (official docs, source code, specs, first-party APIs), and there is no allowlist, no domain gate, and no verification pass. This was the loudest objection when the skill was first proposed, and nobody has answered it publicly: "Five research subagents pointed at junk just gives you five confident wrong answers faster. How are you gating what counts as high-trust sources?" Your only protection is the citation on each claim. Follow two or three of them. If they land on a summary of the thing rather than the thing, the run failed.
+Решает [модель](https://www.aihero.dev/ai-coding-dictionary/model). Skill называет *виды* источников, которые подходят (официальная документация, исходный код, specs, first-party API), и нет allowlist, нет доменного шлюза и нет прохода верификации. Это было самое громкое возражение, когда skill впервые предложили, и никто не ответил на него публично: «Five research subagents pointed at junk just gives you five confident wrong answers faster. How are you gating what counts as high-trust sources?» Ваша единственная защита это цитата на каждом утверждении. Пройдите по двум или трём из них. Если они приводят к пересказу вещи, а не к самой вещи, прогон провалился.
 
-**Does a later session reuse what an earlier run found?**
+**Поздняя сессия переиспользует то, что нашёл более ранний прогон?**
 
-No. Nothing loads a past research file automatically. The file stays in the repo until a human or a skill points at it. This was the strongest early challenge to the design: "the value's the markdown becoming context the agent re-reads later, not the fetch itself. A write-once dead file is just a fancy search." The shipped skill does not solve it. In practice, the file is useful only when you feed it into the next step yourself: attach it to a spec, quote it into a grilling session, point a [ticket](https://www.aihero.dev/ai-coding-dictionary/ticket) at it.
+Нет. Ничто не загружает прошлый research-файл автоматически. Файл остаётся в репозитории, пока человек или skill на него не укажет. Это был самый сильный ранний вызов дизайну: «the value's the markdown becoming context the agent re-reads later, not the fetch itself. A write-once dead file is just a fancy search.» Вышедший skill этого не решает. На практике файл полезен только когда вы сами подаёте его на следующий шаг: прикрепляете к spec, цитируете в сессию grilling, указываете на него [ticket](https://www.aihero.dev/ai-coding-dictionary/ticket).
 
-**Why not just ask the agent to go read the docs?**
+**Почему не просто попросить агента пойти и почитать документацию?**
 
-You can, and a two-line prompt saying exactly that was the practice this skill replaced. The skill gives you two things the prompt does not. It runs in the background, so your session's [context](https://www.aihero.dev/ai-coding-dictionary/context) stays clean. And the primary-source constraint and the cited-file output are the same every time, rather than depending on how you phrased the prompt. Compared with a [harness](https://www.aihero.dev/ai-coding-dictionary/harness)'s own deep-research mode, the difference is the file and the primary-source rule, not the search. If a two-line prompt gets you what you need on a small question, use the two-line prompt.
+Можно, и двухстрочный промпт, говорящий именно это, был практикой, которую этот skill заменил. Skill даёт вам две вещи, которых нет у промпта. Он работает в фоне, поэтому [context](https://www.aihero.dev/ai-coding-dictionary/context) вашей сессии остаётся чистым. И ограничение primary-source и выход в виде процитированного файла каждый раз одни и те же, а не зависят от того, как вы сформулировали промпт. По сравнению с собственным режимом deep-research у [harness](https://www.aihero.dev/ai-coding-dictionary/harness) разница в файле и правиле primary-source, а не в поиске. Если двухстрочный промпт даёт то, что нужно, на маленьком вопросе, используйте двухстрочный промпт.
 
-**When does it stop reading?**
+**Когда он перестаёт читать?**
 
-The skill has no stopping criterion. This shows up as two complaints that look opposite but have the same cause: agents that go far too deep, and agents that cover a topic broadly but miss the one detail that mattered. One practitioner put it as "deep-research skills are a bit too deep sometimes. And telling an agent to research usually results in missing crucial details." You have to set the scope. A narrow, answerable question (one API, one behaviour, one version claim) comes back far better than "research X".
+У skill нет критерия остановки. Это проявляется как две жалобы, которые выглядят противоположными, но имеют одну причину: агенты, которые уходят слишком глубоко, и агенты, которые покрывают тему широко, но пропускают ту одну деталь, которая важна. Один практик сформулировал так: «deep-research skills are a bit too deep sometimes. And telling an agent to research usually results in missing crucial details.» Scope должны задать вы. Узкий, отвечаемый вопрос (один API, одно поведение, одно утверждение про версию) возвращается гораздо лучше, чем «research X».
 
-**`/wayfinder` created research tickets. Do I resolve those myself?**
+**`/wayfinder` создал research tickets. Мне закрывать их самому?**
 
-No, it now fires them for you. In the unreleased changes since v1.1, a charting session spawns one `/research` subagent per research ticket and runs them in parallel. Each one records its findings on a throwaway `research/<name>` branch, with a [context pointer](https://www.aihero.dev/ai-coding-dictionary/context-pointer) from the ticket. Research tickets are the one exception to wayfinder's one-ticket-per-session rule, because they are [AFK](https://www.aihero.dev/ai-coding-dictionary/afk): nothing waits on you. One known problem: deleting the branch later breaks the context pointers in the tickets.
+Нет, теперь он запускает их за вас. В невыпущенных изменениях после v1.1 сессия построения карты порождает по одному `/research` subagent на каждый research ticket и запускает их параллельно. Каждый записывает находки на одноразовую ветку `research/<name>`, с [context pointer](https://www.aihero.dev/ai-coding-dictionary/context-pointer) из ticket. Research tickets единственное исключение из правила wayfinder «один ticket на сессию», потому что они [AFK](https://www.aihero.dev/ai-coding-dictionary/afk): ничто не ждёт вас. Одна известная проблема: удаление ветки позже ломает context pointers в tickets.
 
-## It's working if
+## Работает, если
 
-- Your own session keeps going. If you are sitting watching it read, the delegation didn't happen.
-- Exactly one new background task appears. A second one with a near-identical name is the nesting bug.
-- One new Markdown file shows up, in the folder the repo already uses for notes, and the agent tells you the path.
-- Every claim in it carries a link, and following two at random lands you on an official doc, a spec, or the source file itself, not on someone's write-up of it.
-- You can make the decision you were stuck on from the file alone, without going back to the sources yourself.
+- Ваша собственная сессия продолжается. Если вы сидите и смотрите, как он читает, делегирования не произошло.
+- Появляется ровно одна новая background-задача. Вторая с почти тем же именем это баг вложенности.
+- Появляется один новый Markdown-файл, в папке, которую репозиторий уже использует для заметок, и агент говорит вам путь.
+- Каждое утверждение в нём несёт ссылку, и две случайные из них приводят вас на официальную документацию, spec или сам исходный файл, а не на чей-то пересказ.
+- Вы можете принять решение, на котором застряли, только по файлу, не возвращаясь к источникам сами.
 
-## Where it fits
+## Где стоит
 
-`research` is a reach-for-it-anytime standalone. It feeds the thinking skills and is not a step in the build chain. You take its file *into* the flow. [grilling](https://aihero.dev/skills-grilling) and [grill-with-docs](https://aihero.dev/skills-grill-with-docs) ask sharper questions when they already have the facts, and [to-spec](https://aihero.dev/skills-to-spec) can synthesise against it. [wayfinder](https://aihero.dev/skills-wayfinder) is the one skill that invokes it directly. It resolves each research ticket on its map with a `/research` subagent. For the whole map, see [ask-matt](https://aihero.dev/skills-ask-matt).
+`research` это самостоятельный skill, который можно взять в любой момент. Он питает навыки мышления и не является шагом в цепочке сборки. Его файл вы берёте *в* поток. [grilling](https://aihero.dev/skills-grilling) и [grill-with-docs](https://aihero.dev/skills-grill-with-docs) задают более острые вопросы, когда факты уже есть, и [to-spec](https://aihero.dev/skills-to-spec) может синтезировать на его основе. [wayfinder](https://aihero.dev/skills-wayfinder) единственный skill, который вызывает его напрямую. Он закрывает каждый research ticket на своей карте через `/research` subagent. Для всей карты смотрите [ask-matt](https://aihero.dev/skills-ask-matt).

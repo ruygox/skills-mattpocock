@@ -1,36 +1,36 @@
-## What it does
+## Что делает
 
-You type `wait-what` when you did not understand a message. The [agent](https://www.aihero.dev/ai-coding-dictionary/agent) then re-pitches what it just said. It adds the context you were missing, writes in plain English, and uses the vocabulary from your project's `GLOSSARY.md`.
+Вы набираете `wait-what`, когда не поняли сообщение. [Агент](https://www.aihero.dev/ai-coding-dictionary/agent) затем заново излагает то, что только что сказал. Он добавляет контекст, которого вам не хватало, пишет простым языком и использует словарь из `GLOSSARY.md` вашего проекта.
 
-The skill is three lines long. That is the design, not an unfinished draft. Skills against verbosity usually fail because they grow too long. A four-hundred-line concision skill still leaves the [model](https://www.aihero.dev/ai-coding-dictionary/model) verbose, because the model copies the length of the skill, not its request. This one has a single precise leading word and nothing else.
+Skill длиной в три строки. Это замысел, а не недописанный черновик. Skills против многословности обычно проваливаются, потому что разрастаются. Skill о краткости на четыреста строк всё равно оставляет [модель](https://www.aihero.dev/ai-coding-dictionary/model) многословной, потому что модель копирует длину skill, а не его просьбу. У этого одно точное ведущее слово и больше ничего.
 
-## When to reach for it
+## Когда брать
 
-You invoke it by typing `/wait-what`. The agent will not reach for it on its own, and it shouldn't. Only you know when you stopped following.
+Вы вызываете его, набрав `/wait-what`. Агент не возьмёт его сам, и не должен. Только вы знаете, когда перестали следить.
 
-Use it as soon as you notice you're skimming. For example, the agent has started to use jargon it invented, put five acronyms in one sentence, or explained a decision whose premise you never saw. It fixes the conversation you're already in. To stop the jargon arriving at all, use [grill-with-docs](https://aihero.dev/skills-grill-with-docs), which builds the shared language upfront.
+Используйте его, как только заметили, что скользите глазами. Например, агент начал использовать жаргон, который сам придумал, поставил пять аббревиатур в одно предложение или объяснил решение, чью предпосылку вы так и не увидели. Он чинит разговор, в котором вы уже находитесь. Чтобы жаргон вообще не появлялся, используйте [grill-with-docs](https://aihero.dev/skills-grill-with-docs), который заранее строит общий язык.
 
-## The name is the mechanism
+## Имя и есть механизм
 
-The leading word is **wait**. "Be concise" is an instruction about the agent's output, and the model obeys it by clipping words and losing you further. **Wait** is about *your* state. It says you stopped understanding here. An agent that hears "be brief" writes clipped fragments. An agent that hears "wait, you lost me" backs up and explains.
+Ведущее слово: **wait**. «Будь кратким» это инструкция про вывод агента, и модель подчиняется ей, обрезая слова и теряя вас ещё сильнее. **Wait** про *ваше* состояние. Оно говорит, что здесь вы перестали понимать. Агент, который слышит «будь краток», пишет обрубленные фрагменты. Агент, который слышит «подожди, ты меня потерял», отступает назад и объясняет.
 
-That difference is the whole skill. Every popular fix for verbosity names the *output*: `/tldr`, `/no-fluff`, `/talk-normal`. The model over-corrects into clipped fragments that are shorter and no clearer. Naming the *listener* asks for both halves at once: fewer words **and** the context you were missing.
+Эта разница и есть весь skill. Каждый популярный способ чинить многословность называет *вывод*: `/tldr`, `/no-fluff`, `/talk-normal`. Модель перегибает в обрубленные фрагменты, которые короче и ничуть не яснее. Назвать *слушателя* значит попросить сразу обе половины: меньше слов **и** контекст, которого вам не хватало.
 
-The skill says re-pitch **that**, not "that last message". What lost you is usually bigger than one paragraph, so the agent decides how far back to go.
+Skill говорит заново изложить **это**, а не «то последнее сообщение». То, на чём вы потерялись, обычно больше одного абзаца, поэтому агент сам решает, насколько далеко отступить.
 
-## It plugs into the language you already have
+## Он опирается на язык, который у вас уже есть
 
-The body reuses the leading words already in your global `CLAUDE.md` and your project's `GLOSSARY.md`. ASD-STE100 Simplified Technical English sets the register. The ubiquitous language supplies the nouns. The skill, `CLAUDE.md` and `GLOSSARY.md` use the same [tokens](https://www.aihero.dev/ai-coding-dictionary/token), so invoking it is not a new instruction. It is a reminder of one the agent already agreed to.
+Тело переиспользует ведущие слова, которые уже есть в вашем глобальном `CLAUDE.md` и в `GLOSSARY.md` проекта. ASD-STE100 Simplified Technical English задаёт регистр. Ubiquitous language даёт существительные. Skill, `CLAUDE.md` и `GLOSSARY.md` используют одни и те же [токены](https://www.aihero.dev/ai-coding-dictionary/token), поэтому вызов это не новая инструкция. Это напоминание о той, с которой агент уже согласился.
 
-If you have no `GLOSSARY.md` (and no `GLOSSARY-MAP.md` pointing to one for the context at hand), the skill still works. You lose only the domain-vocabulary half.
+Если у вас нет `GLOSSARY.md` (и нет `GLOSSARY-MAP.md`, который указывает на него для текущего контекста), skill всё равно работает. Вы теряете только половину со словарём предметной области.
 
-## It's working if
+## Работает, если
 
-- The re-pitch is **shorter and clearer**, not shorter and blunter.
-- It adds the premise you were missing, instead of only deleting words.
-- Project nouns replace invented ones. The terms in your `GLOSSARY.md` come back.
-- You can use it twice in a row, and it does not degrade into terseness.
+- Повторное изложение **короче и яснее**, а не короче и резче.
+- Оно добавляет предпосылку, которой вам не хватало, а не только вычёркивает слова.
+- Существительные проекта заменяют выдуманные. Термины из вашего `GLOSSARY.md` возвращаются.
+- Его можно вызвать дважды подряд, и он не скатывается в сухость.
 
-## Where it fits
+## Где стоит
 
-You can use `wait-what` at any point, in any conversation, inside any other skill. It repairs one message after the fact. The real fix is a shared language agreed upfront, and that is [grill-with-docs](https://aihero.dev/skills-grill-with-docs): a [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) session that runs [domain-modeling](https://aihero.dev/skills-domain-modeling) as it goes, so it records the words you both use in your `GLOSSARY.md`. If you're unsure which skill fits the moment, [ask-matt](https://aihero.dev/skills-ask-matt) routes you.
+`wait-what` можно использовать в любой момент, в любом разговоре, внутри любого другого skill. Он чинит одно сообщение задним числом. Настоящее решение: общий язык, согласованный заранее, и это [grill-with-docs](https://aihero.dev/skills-grill-with-docs): сессия [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling), которая по ходу запускает [domain-modeling](https://aihero.dev/skills-domain-modeling) и записывает слова, которыми вы оба пользуетесь, в ваш `GLOSSARY.md`. Если не уверены, какой skill подходит к моменту, маршрутизирует [ask-matt](https://aihero.dev/skills-ask-matt).

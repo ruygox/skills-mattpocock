@@ -1,94 +1,94 @@
-## What it does
+## Что делает
 
-`setup-matt-pocock-skills` answers three questions about one repo: where issues live, what the triage labels are called, and where the domain docs sit. It records the answers as markdown files under `docs/agents/`.
+`setup-matt-pocock-skills` отвечает на три вопроса про один репозиторий: где живут issues, как называются метки triage и где лежат domain docs. Он записывает ответы как markdown-файлы в `docs/agents/`.
 
-Those files are the only thing that varies between repos. The skills themselves are identical everywhere. They read `docs/agents/issue-tracker.md` at run time and do what it says. That is why the set is not tied to GitHub, and why you never edit a skill file to point it at another tracker. Invoking it with "link the skills to a custom issue tracker" works with anything you can connect to programmatically, with no changes to the skills.
+Эти файлы единственное, что отличается между репозиториями. Сами skills везде одинаковы. Они читают `docs/agents/issue-tracker.md` во время прогона и делают то, что там сказано. Поэтому набор не привязан к GitHub, и поэтому вы никогда не правите файл skill, чтобы направить его на другой трекер. Вызов с «link the skills to a custom issue tracker» работает со всем, к чему можно подключиться программно, без изменений в skills.
 
-It is a prompt-driven skill, not a deterministic script. It reads your `git remote`, `CLAUDE.md` and `GLOSSARY.md`, proposes what it found, and waits for you to confirm before it writes anything.
+Это skill, управляемый промптом, а не детерминированный скрипт. Он читает ваши `git remote`, `CLAUDE.md` и `GLOSSARY.md`, предлагает то, что нашёл, и ждёт вашего подтверждения, прежде чем что-либо записать.
 
-## When to reach for it
+## Когда брать
 
-You invoke this by typing `/setup-matt-pocock-skills`; the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) won't reach for it on its own. Its metadata marks it non-invokable on purpose, so no other skill can fire it for you.
+Вы вызываете это, набрав `/setup-matt-pocock-skills`; [агент](https://www.aihero.dev/ai-coding-dictionary/agent) сам за ним не потянется. Его метаданные сознательно помечают его как не вызываемый, поэтому никакой другой skill не запустит его за вас.
 
-Reach for it once per repo, before the first use of any other engineering skill. If [triage](https://aihero.dev/skills-triage), [to-spec](https://aihero.dev/skills-to-spec), [to-tickets](https://aihero.dev/skills-to-tickets) or [wayfinder](https://aihero.dev/skills-wayfinder) start guessing where your issues go, or apply labels your tracker doesn't have, this repo has not been set up yet. You can run it in a repo halfway through a project. The skill reads what is already there, so no earlier work is lost.
+Берите один раз на репозиторий, до первого использования любого другого engineering skill. Если [triage](https://aihero.dev/skills-triage), [to-spec](https://aihero.dev/skills-to-spec), [to-tickets](https://aihero.dev/skills-to-tickets) или [wayfinder](https://aihero.dev/skills-wayfinder) начинают угадывать, куда идут ваши issues, или применяют метки, которых у вашего трекера нет, этот репозиторий ещё не настроен. Его можно запустить в репозитории посреди проекта. Skill читает то, что уже есть, поэтому более ранняя работа не теряется.
 
-## Prerequisites
+## Что нужно заранее
 
-It writes into the repo you run it in:
+Он пишет в репозиторий, в котором вы его запускаете:
 
-| It writes | Where |
+| Что он пишет | Куда |
 | --- | --- |
 | `issue-tracker.md` | `docs/agents/` |
 | `domain.md` | `docs/agents/` |
-| `triage-labels.md` | `docs/agents/`, only when the `triage` skill is installed |
-| An `## Agent skills` block | whichever of `CLAUDE.md` or `AGENTS.md` already exists |
+| `triage-labels.md` | `docs/agents/`, только когда установлен skill `triage` |
+| Блок `## Agent skills` | в тот из `CLAUDE.md` или `AGENTS.md`, который уже существует |
 
-You commit all of it as markdown. There is no user-level or global mode. The config lives in the repo, so every repo gets its own copy.
+Вы коммитите всё это как markdown. Нет пользовательского или глобального режима. Конфиг живёт в репозитории, поэтому у каждого репозитория своя копия.
 
-## The three decisions
+## Три решения
 
-It starts each section with the recommended answer, and skips any question its exploration already answered. Most runs need only two confirmations.
+Каждый раздел он начинает с рекомендованного ответа и пропускает любой вопрос, на который его исследование уже ответило. Большинству прогонов нужны только два подтверждения.
 
-| Decision | What it proposes | When it asks |
+| Решение | Что он предлагает | Когда спрашивает |
 | --- | --- | --- |
-| **Issue tracker** | the one matching your `git remote` | always, because this is the one real choice |
-| **Triage labels** | keep the five canonical names (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`) | only if the `triage` skill is installed |
-| **Domain docs** | single-context: one `GLOSSARY.md` plus `docs/adr/` at the root | only if it finds several bounded contexts, and then it offers a multi-context `GLOSSARY-MAP.md` |
+| **Трекер issues** | тот, что совпадает с вашим `git remote` | всегда, потому что это единственный настоящий выбор |
+| **Метки triage** | оставить пять канонических имён (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`) | только если установлен skill `triage` |
+| **Domain docs** | single-context: один `GLOSSARY.md` плюс `docs/adr/` в корне | только если он находит несколько bounded contexts, и тогда предлагает multi-context `GLOSSARY-MAP.md` |
 
-The tracker options:
+Варианты трекера:
 
-| Option | Where issues live | Needs |
+| Вариант | Где живут issues | Что нужно |
 | --- | --- | --- |
-| **GitHub** | the repo's GitHub Issues | the `gh` CLI |
-| **GitLab** | the repo's GitLab Issues | the `glab` CLI |
-| **Local markdown** | files under `.scratch/<feature>/` in this repo | nothing, not even a remote |
-| **Other** | wherever you say | one paragraph from you describing the workflow |
+| **GitHub** | GitHub Issues репозитория | CLI `gh` |
+| **GitLab** | GitLab Issues репозитория | CLI `glab` |
+| **Локальный markdown** | файлы в `.scratch/<feature>/` в этом репозитории | ничего, даже remote |
+| **Другое** | куда скажете | один абзац от вас с описанием workflow |
 
-The first three ship as templates in the skill and work out of the box. Local markdown is a full option, not a fallback. The skill supports a solo project with no remote. One caveat: don't use local markdown if you use GitHub. They are alternatives, so pick one.
+Первые три поставляются как шаблоны в skill и работают из коробки. Локальный markdown это полноценный вариант, а не запасной. Skill поддерживает соло-проект без remote. Одна оговорка: не используйте локальный markdown, если вы используете GitHub. Это альтернативы, поэтому выберите одно.
 
-"Other" is a full option too. It is how Jira, Linear, Azure DevOps and Beads all work. You describe the workflow, the skill records your prose in `docs/agents/issue-tracker.md`, and the downstream skills follow the prose. Users have already built this: a Jira-over-[MCP](https://www.aihero.dev/ai-coding-dictionary/mcp) variant, a Gitea CLI shaped like `gh`, a hand-built local dashboard.
+«Другое» тоже полноценный вариант. Так работают Jira, Linear, Azure DevOps и Beads. Вы описываете workflow, skill записывает вашу прозу в `docs/agents/issue-tracker.md`, и downstream skills следуют этой прозе. Пользователи уже это строили: вариант Jira через [MCP](https://www.aihero.dev/ai-coding-dictionary/mcp), CLI Gitea, похожий на `gh`, самодельная локальная панель.
 
-## Common questions
+## Частые вопросы
 
-**Do I have to use GitHub?**
+**Обязательно ли использовать GitHub?**
 
-No. GitHub, GitLab and local markdown under `.scratch/` all ship as ready-made templates, and anything else works through the "other" path. This is the most-repeated question, in roughly these words: *"hard locked to github"*, *"can I use GitLab / Jira"*, *"what about Azure DevOps"*. The answer is always the same: setup chooses the tracker, not the skill.
+Нет. GitHub, GitLab и локальный markdown в `.scratch/` все поставляются как готовые шаблоны, а всё остальное работает через путь «другое». Это самый повторный вопрос, примерно в таких словах: *«hard locked to github»*, *«can I use GitLab / Jira»*, *«what about Azure DevOps»*. Ответ всегда один: setup выбирает трекер, а не skill.
 
-**Do I need to re-run it after updating the skills?**
+**Нужно ли перезапускать его после обновления skills?**
 
-The direct answer after v1.1 was yes. The skill's own closing message is softer. It tells you to re-run only to switch trackers or start over. Both are defensible. The seed templates change between versions, so a `docs/agents/issue-tracker.md` from an older release can go out of date against the skills that now read it. If a downstream skill does something different from what the docs describe, re-run setup. It is cheap.
+Прямой ответ после v1.1 был «да». Собственное заключительное сообщение skill мягче. Оно говорит перезапускать только чтобы сменить трекер или начать заново. Оба защитимы. Шаблоны seed меняются между версиями, поэтому `docs/agents/issue-tracker.md` из старого релиза может устареть относительно skills, которые его теперь читают. Если downstream skill делает что-то не то, что описывают docs, перезапустите setup. Это дёшево.
 
-**It wrote to `CLAUDE.md`, but I'm on Codex.**
+**Он записал в `CLAUDE.md`, а я на Codex.**
 
-This is a known gap, and still open. The file-selection rule is "edit `CLAUDE.md` if it exists, else `AGENTS.md`". It checks which file exists, not which [harness](https://www.aihero.dev/ai-coding-dictionary/harness) is running. In a repo with a `CLAUDE.md` left over from Claude Code, the skill writes its `## Agent skills` block to a file Codex never reads. Users have two workarounds: move the block to `AGENTS.md` by hand, or keep `AGENTS.md` canonical and make `CLAUDE.md` a one-line pointer at it. If neither file exists, the skill asks you which to create instead of picking one. This has confused people who expected it to decide.
+Это известный пробел, и он всё ещё открыт. Правило выбора файла: «править `CLAUDE.md`, если он есть, иначе `AGENTS.md`». Оно проверяет, какой файл существует, а не какой [harness](https://www.aihero.dev/ai-coding-dictionary/harness) запущен. В репозитории с `CLAUDE.md`, оставшимся от Claude Code, skill записывает свой блок `## Agent skills` в файл, который Codex никогда не читает. У пользователей два обхода: перенести блок в `AGENTS.md` вручную, или держать `AGENTS.md` каноническим и сделать `CLAUDE.md` однострочным указателем на него. Если ни одного файла нет, skill спрашивает вас, какой создать, вместо того чтобы выбрать один. Это путало людей, которые ожидали, что он решит сам.
 
-**It didn't create my triage labels.**
+**Он не создал мои метки triage.**
 
-It doesn't. `docs/agents/triage-labels.md` is a *mapping*: it tells `/triage` which strings in your tracker correspond to the five canonical roles. It does not run `gh label create`. On a fresh GitHub repo the labels do not exist yet, and users have filed this as a bug more than once. Two consequences:
+Он и не создаёт. `docs/agents/triage-labels.md` это *отображение*: оно говорит `/triage`, какие строки в вашем трекере соответствуют пяти каноническим ролям. Он не запускает `gh label create`. На свежем репозитории GitHub меток ещё нет, и пользователи не раз подавали это как баг. Два следствия:
 
-- If your tracker already uses the canonical names, the mapping is an identity table and there is nothing to configure. That is the intended common case, not a missing step.
-- This skill does not create [wayfinder](https://aihero.dev/skills-wayfinder)'s `wayfinder:map` and `wayfinder:<type>` labels either, and `gh issue create --label <missing>` fails instead of creating the label. Create them by hand before the first wayfinder run on a GitHub repo.
+- Если ваш трекер уже использует канонические имена, отображение это таблица тождества, и настраивать нечего. Это задуманный типичный случай, а не пропущенный шаг.
+- Этот skill также не создаёт метки [wayfinder](https://aihero.dev/skills-wayfinder) `wayfinder:map` и `wayfinder:<type>`, и `gh issue create --label <missing>` падает вместо того, чтобы создать метку. Создайте их вручную до первого прогона wayfinder на репозитории GitHub.
 
-**Can I configure the other skills' behaviour here ([grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) cadence, question format, tone)?**
+**Могу ли я здесь настроить поведение других skills ([grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) cadence, формат вопросов, тон)?**
 
-No. It configures three things: tracker, labels, doc layout. Users have asked to make it the place for per-user preferences. The answer is that skills stay opinionated and take no per-user config. Preferences belong in your `CLAUDE.md` as plain instructions, which every skill already reads.
+Нет. Он настраивает три вещи: трекер, метки, раскладку docs. Пользователи просили сделать его местом для предпочтений на пользователя. Ответ в том, что skills остаются opinionated и не принимают конфиг на пользователя. Предпочтения живут в вашем `CLAUDE.md` как обычные инструкции, которые каждый skill и так читает.
 
-**Can I keep the config in `~/.claude` instead of committing it to every repo?**
+**Могу ли я держать конфиг в `~/.claude`, а не коммитить его в каждый репозиторий?**
 
-Not today. A user who runs the skills across many repos has an open request for this, but no user-level mode exists. Every repo carries its own `docs/agents/`.
+Сегодня нет. У пользователя, который гоняет skills на многих репозиториях, есть открытый запрос на это, но пользовательского режима нет. Каждый репозиторий несёт свой `docs/agents/`.
 
-**Isn't it strange to have a skill that configures the other skills?**
+**Разве не странно иметь skill, который настраивает другие skills?**
 
-One long-standing complaint says yes, in these words: *"having a skill to set up the other skill does not feel right to me: that means the LLM is configuring its own skills."* The trade-off is real. Without a setup step, every skill that touches issues would need its own copy of the tracker instructions. The output is markdown you can read and edit, and that limits the risk. You can read every file it wrote and change it by hand. Make day-to-day changes that way, not with another run.
+Одна давняя жалоба говорит «да», в этих словах: *«having a skill to set up the other skill does not feel right to me: that means the LLM is configuring its own skills.»* Компромисс настоящий. Без шага setup каждый skill, который касается issues, должен был бы нести свою копию инструкций трекера. Выход это markdown, который можно прочитать и править, и это ограничивает риск. Вы можете прочитать каждый файл, который он написал, и изменить его вручную. Повседневные изменения делайте так, а не ещё одним прогоном.
 
-## It's working if
+## Работает, если
 
-- `docs/agents/issue-tracker.md` and `docs/agents/domain.md` exist, plus `triage-labels.md` if `triage` is installed.
-- An `## Agent skills` section appears in the instruction file your harness reads, with a one-line summary pointing at each of those files.
-- The tracker it proposed matches the remote you use, and the label strings match labels that exist in your tracker.
-- Afterwards, `/to-tickets` publishes without asking you where issues live, and `/triage` applies labels rather than inventing them.
-- Nothing in the skill files themselves changed. If setup edited a `SKILL.md`, something went wrong.
+- Существуют `docs/agents/issue-tracker.md` и `docs/agents/domain.md`, плюс `triage-labels.md`, если установлен `triage`.
+- Раздел `## Agent skills` появляется в файле инструкций, который читает ваш harness, с однострочным резюме, указывающим на каждый из этих файлов.
+- Трекер, который он предложил, совпадает с remote, которым вы пользуетесь, и строки меток совпадают с метками, которые есть в вашем трекере.
+- После этого `/to-tickets` публикует, не спрашивая вас, где живут issues, а `/triage` применяет метки, а не выдумывает их.
+- В самих файлах skill ничего не изменилось. Если setup правил `SKILL.md`, что-то пошло не так.
 
-## Where it fits
+## Где стоит
 
-`setup-matt-pocock-skills` is the **run-once setup** for the engineering flow, the precondition everything else assumes rather than a step in the chain. Its neighbours are its readers: [triage](https://aihero.dev/skills-triage), which applies the label vocabulary written here; [to-spec](https://aihero.dev/skills-to-spec) and [to-tickets](https://aihero.dev/skills-to-tickets), which publish into the tracker named here; and [wayfinder](https://aihero.dev/skills-wayfinder), which reads the "Wayfinding operations" section of the same tracker file to learn how to store maps and child [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket). [domain-modeling](https://aihero.dev/skills-domain-modeling) later fills in the domain-doc layout that setup records. It creates `GLOSSARY.md` and ADRs only when you resolve a term or decision, so a repo with no domain docs after setup is normal. For which skill to reach for next, [ask-matt](https://aihero.dev/skills-ask-matt) routes the whole set.
+`setup-matt-pocock-skills` это **одноразовая настройка** инженерного потока, предусловие, которое всё остальное предполагает, а не шаг в цепочке. Его соседи это его читатели: [triage](https://aihero.dev/skills-triage), который применяет словарь меток, записанный здесь; [to-spec](https://aihero.dev/skills-to-spec) и [to-tickets](https://aihero.dev/skills-to-tickets), которые публикуют в трекер, названный здесь; и [wayfinder](https://aihero.dev/skills-wayfinder), который читает раздел «Wayfinding operations» того же файла трекера, чтобы узнать, как хранить карты и дочерние [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket). [domain-modeling](https://aihero.dev/skills-domain-modeling) позже заполняет раскладку domain-docs, которую записывает setup. Он создаёт `GLOSSARY.md` и ADR только когда вы закрываете термин или решение, поэтому репозиторий без domain docs после setup это нормально. Какой skill брать дальше, [ask-matt](https://aihero.dev/skills-ask-matt) проводит по всему набору.

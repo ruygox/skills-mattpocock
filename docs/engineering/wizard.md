@@ -1,96 +1,96 @@
-## What it does
+## Что делает
 
-`wizard` generates an interactive bash script that walks a human, step by step, through a manual procedure: wiring up third-party services, running a one-off migration, moving a project from state A to state B. It opens each URL, says what to click and copy, captures what comes back, and writes it into `.env` files and GitHub Actions secrets.
+`wizard` генерирует интерактивный bash-скрипт, который шаг за шагом проводит человека через ручную процедуру: подключить сторонние сервисы, выполнить разовую миграцию, перевести проект из состояния A в состояние B. Он открывает каждый URL, говорит, что нажать и скопировать, забирает то, что вернулось, и пишет это в файлы `.env` и секреты GitHub Actions.
 
-The [agent](https://www.aihero.dev/ai-coding-dictionary/agent) writes the script; it never runs it. You do, on your own machine. A wizard is a program, not a list of instructions. The script runs each step in order and keeps the values you enter. Your part is to click, paste, and press Enter.
+[Агент](https://www.aihero.dev/ai-coding-dictionary/agent) пишет скрипт; он никогда его не запускает. Это делаете вы, на своей машине. Мастер это программа, а не список инструкций. Скрипт выполняет каждый шаг по порядку и сохраняет значения, которые вы вводите. Ваша часть: кликать, вставлять и нажимать Enter.
 
-## When to reach for it
+## Когда брать
 
-You can type `/wizard`, and the agent can also reach for it on its own. When it hits a step you have to take (a key it can't mint, a dashboard it can't click), it builds you a wizard instead of writing the instructions into the chat, where they scroll away.
+Вы можете набрать `/wizard`, и агент тоже может взять его сам. Когда он упирается в шаг, который должны сделать вы (ключ, который он не может выпустить, панель, по которой он не может кликнуть), он собирает вам мастер, а не пишет инструкции в чат, где они уезжают вверх.
 
-Reach for it when the next thing blocking you is a trip through a dashboard:
+Берите его, когда следующее, что вас блокирует, это поход по панели:
 
-| Situation | What the wizard does |
+| Ситуация | Что делает мастер |
 | --- | --- |
-| A new dev needs six services configured before the app boots | Opens each dashboard in order, captures the keys, writes them to `.env` and CI |
-| A one-off migration needs switches flipped in a specific order | Sequences the irreversible steps behind confirmation gates |
-| A project has to move from state A to state B once | Walks the transition and reports what it could not do |
-| You are about to write those steps into a README | Writes an executable version instead, which fails visibly when a step goes stale |
+| Новому разработчику нужно настроить шесть сервисов, прежде чем приложение стартует | Открывает каждую панель по порядку, забирает ключи, пишет их в `.env` и CI |
+| Разовой миграции нужно переключить флаги в определённом порядке | Выстраивает необратимые шаги за шлюзами подтверждения |
+| Проект нужно один раз перевести из состояния A в состояние B | Проводит переход и сообщает, чего не смог сделать |
+| Вы собираетесь записать эти шаги в README | Вместо этого пишет исполняемую версию, которая заметно падает, когда шаг устаревает |
 
-Don't reach for it to *decide* what to build; for that, [grill-with-docs](https://aihero.dev/skills-grill-with-docs) and [to-spec](https://aihero.dev/skills-to-spec) are the tools.
+Не берите его, чтобы *решить*, что строить; для этого инструменты [grill-with-docs](https://aihero.dev/skills-grill-with-docs) и [to-spec](https://aihero.dev/skills-to-spec).
 
-## Prerequisites
+## Что нужно заранее
 
-None to generate one. The wizard it writes runs on bash, and uses `gh` when a stage sets a GitHub secret or variable. If `gh` is missing or not authenticated, the run does not fail. That stage shows a warning, and the closing summary tells you what to set by hand.
+Чтобы сгенерировать мастер, ничего. Скрипт, который он пишет, работает на bash и использует `gh`, когда этап ставит секрет или переменную GitHub. Если `gh` нет или он не аутентифицирован, прогон не падает. Этот этап показывает предупреждение, а итоговая сводка говорит, что нужно выставить вручную.
 
-## Stages
+## Этапы
 
-A **stage** is one focused task on one screen. The script clears the terminal between stages, so a stage that overflows the screen loses the part that scrolled away. You author stages in dependency order and set `TOTAL_STAGES`, which drives the progress display.
+**Этап** это одна сфокусированная задача на одном экране. Скрипт очищает терминал между этапами, поэтому этап, который не помещается на экран, теряет ту часть, что уехала вверх. Этапы пишут в порядке зависимостей и задают `TOTAL_STAGES`, который управляет отображением прогресса.
 
-The [skill](https://www.aihero.dev/ai-coding-dictionary/skill) scopes the procedure before it writes any script. It reads the repo instead of asking cold: `.env*`, `docker-compose*`, framework config, and every `secrets.*` / `vars.*` reference in `.github/workflows/`. Each of those references is a value the wizard has to produce. It then shows you the ordered stage list to confirm. Only after you confirm does it map each stage to the exact path a human follows ("Dashboard → Developers → API keys → Reveal test key → copy"). Where it doesn't know the current UI, it asks you or checks the docs rather than inventing clicks.
+[Skill](https://www.aihero.dev/ai-coding-dictionary/skill) сначала ограничивает процедуру, и только потом пишет скрипт. Он читает репозиторий, а не спрашивает вслепую: `.env*`, `docker-compose*`, конфиг фреймворка и каждую ссылку `secrets.*` / `vars.*` в `.github/workflows/`. Каждая такая ссылка это значение, которое мастер должен получить. Затем он показывает вам упорядоченный список этапов для подтверждения. Только после вашего подтверждения он сопоставляет каждый этап с точным путём, который проходит человек ("Dashboard → Developers → API keys → Reveal test key → copy"). Где он не знает текущий UI, он спрашивает вас или смотрит документацию, а не выдумывает клики.
 
-For each captured value, scoping decides where it goes:
+Для каждого захваченного значения ограничение решает, куда оно пойдёт:
 
-| Destination | When |
+| Назначение | Когда |
 | --- | --- |
-| `.env` only | Local dev needs it, CI doesn't |
-| GitHub secret | CI reads it, and it's sensitive |
-| GitHub variable | CI reads it, and it's public |
-| Both `.env` and a secret | Local dev and CI both need it |
-| Nowhere | The stage is a pure action: a switch flipped, a plan upgraded |
+| Только `.env` | Нужно локальной разработке, CI нет |
+| Секрет GitHub | CI его читает, и он чувствительный |
+| Переменная GitHub | CI её читает, и она публичная |
+| И `.env`, и секрет | Нужно и локальной разработке, и CI |
+| Никуда | Этап это чистое действие: переключили флаг, повысили план |
 
-## The template already solves the UX
+## Шаблон уже решает UX
 
-The [template](https://github.com/mattpocock/skills/blob/main/skills/engineering/wizard/template.sh) ships the whole experience: progress with time remaining, confirmation gates, cross-platform URL opening including WSL, hidden entry for secrets, idempotent `.env` upserts, `gh secret` / `gh variable` writes, and a closing summary of everything it had to skip. Everything above the `STAGES` marker is a fixed library, identical in every wizard and never hand-edited. Because the library never changes, every wizard behaves the same way. The only work per wizard is to scope the procedure and author its stages.
+[Шаблон](https://github.com/mattpocock/skills/blob/main/skills/engineering/wizard/template.sh) поставляет весь опыт: прогресс с оставшимся временем, шлюзы подтверждения, кроссплатформенное открытие URL включая WSL, скрытый ввод секретов, идемпотентные upsert в `.env`, записи `gh secret` / `gh variable` и итоговую сводку всего, что пришлось пропустить. Всё выше маркера `STAGES` это фиксированная библиотека, одинаковая в каждом мастере и никогда не правящаяся вручную. Поскольку библиотека не меняется, каждый мастер ведёт себя одинаково. Единственная работа на каждый мастер: ограничить процедуру и написать её этапы.
 
-The agent that writes a wizard never runs it end to end, because the script opens browsers and waits for human input. The agent checks it statically instead: `bash -n`, `shellcheck` where available, and a trace that every value lands where scoping said it would, with every `set_secret` name matching a real `secrets.*` reference in CI. So the first run is yours, and that run is the test.
+Агент, который пишет мастер, никогда не запускает его от начала до конца, потому что скрипт открывает браузеры и ждёт ввода человека. Вместо этого агент проверяет его статически: `bash -n`, `shellcheck` где доступен, и трассировка, что каждое значение попадает туда, куда сказало ограничение, а каждое имя `set_secret` совпадает с реальной ссылкой `secrets.*` в CI. Поэтому первый прогон ваш, и этот прогон и есть тест.
 
-## Ephemeral by default
+## По умолчанию одноразовый
 
-| What you have | What to do with the script |
+| Что у вас есть | Что делать со скриптом |
 | --- | --- |
-| A one-off migration, a personal setup, a transition you'll never repeat | Save it to a scratch or `scripts/` path, run it, delete it |
-| A setup path the next person on the repo will also need | Commit it and link it from the README, so they run the script instead of re-asking an agent |
+| Разовая миграция, личная настройка, переход, который вы больше не повторите | Сохраните в scratch или путь `scripts/`, запустите, удалите |
+| Путь настройки, который понадобится следующему человеку в репозитории | Закоммитьте и сошлитесь из README, чтобы он запускал скрипт, а не снова спрашивал агента |
 
-## Common questions
+## Частые вопросы
 
-**Do my API keys end up in the model's context?**
+**Попадут ли мои API-ключи в контекст модели?**
 
-No. The agent writes a script; it doesn't run it. You run the script yourself, and it captures the key with hidden terminal entry and writes it straight to `.env` or `gh secret`. The wizard is a CLI, and the model is not connected to it. This holds only for values the wizard captures at runtime. If you paste a key into the chat while scoping the procedure, it's in the [context](https://www.aihero.dev/ai-coding-dictionary/context) like any other pasted text.
+Нет. Агент пишет скрипт; он его не запускает. Вы запускаете скрипт сами, и он забирает ключ скрытым вводом в терминале и пишет его прямо в `.env` или `gh secret`. Мастер это CLI, и модель к нему не подключена. Это верно только для значений, которые мастер забирает во время выполнения. Если вы вставите ключ в чат, пока ограничиваете процедуру, он окажется в [контексте](https://www.aihero.dev/ai-coding-dictionary/context), как любой другой вставленный текст.
 
-**Can I go back and fix a value I mistyped?**
+**Можно ли вернуться и исправить значение, которое я опечатал?**
 
-Not mid-run. There is no back button. The stages run forward, and a wrong answer on stage 3 means Ctrl-C and re-run. Re-running is cheap, because any value already written to `.env` is offered back as a default, so you press Enter through the stages you got right and retype only the wrong one. Users asked for this in launch week, and it is still open: "loved it! One thing though, is there a way to go back and correct what you've entered?"
+Не посреди прогона. Кнопки назад нет. Этапы идут вперёд, и неверный ответ на этапе 3 значит Ctrl-C и повторный запуск. Повтор дешёвый, потому что любое значение, уже записанное в `.env`, предлагается обратно как значение по умолчанию, так что вы нажимаете Enter на этапах, которые прошли верно, и перепечатываете только неверный. Пользователи просили это в неделю запуска, и вопрос всё ещё открыт: "loved it! One thing though, is there a way to go back and correct what you've entered?"
 
-**Does it know what I've already set up?**
+**Знает ли он, что я уже настроил?**
 
-Partly, and less than the launch reactions assumed. It reads the repo before it asks (your `.env` files, `docker-compose`, framework config, the `secrets.*` references in CI), so it scopes to values that are missing rather than starting from zero the way a README does. What it doesn't do is check the third-party service. If a key exists in your `.env` the wizard offers it back and Enter keeps it; if you already created the Stripe account but never saved the key, the wizard still sends you to the dashboard for it.
+Частично, и меньше, чем предполагали реакции на запуск. Он читает репозиторий до вопросов (ваши файлы `.env`, `docker-compose`, конфиг фреймворка, ссылки `secrets.*` в CI), поэтому ограничивается недостающими значениями, а не начинает с нуля, как README. Чего он не делает: не проверяет сторонний сервис. Если ключ есть в вашем `.env`, мастер предложит его обратно, и Enter его сохранит; если вы уже создали аккаунт Stripe, но так и не сохранили ключ, мастер всё равно отправит вас на панель за ним.
 
-**Where does it sit in the workflow, after grilling and the spec?**
+**Где он стоит в процессе, после grilling и spec?**
 
-Nowhere in particular. It's a standalone, not a chain step. The common guess is `/grill-with-docs → /to-spec → /wizard`, and that sequence is fine, but the trigger is a manual procedure showing up, which can happen at any point: before you start, mid-build, or long after ship. It also works as a discovery tool. Scoping finds the hidden prerequisites of a task, like the three API keys you hadn't thought about, before you commit to the work.
+Нигде конкретно. Это самостоятельный skill, а не шаг цепочки. Частая догадка: `/grill-with-docs → /to-spec → /wizard`, и эта последовательность нормальна, но триггер: появление ручной процедуры, а это может случиться в любой момент: до старта, посреди сборки или долго после поставки. Он также работает как инструмент обнаружения. Ограничение находит скрытые предпосылки задачи, вроде трёх API-ключей, о которых вы не подумали, до того как вы берётесь за работу.
 
-**Does it work outside Claude Code?**
+**Работает ли он вне Claude Code?**
 
-The script does. It's plain bash, and it runs the same whatever [harness](https://www.aihero.dev/ai-coding-dictionary/harness) generated it. The skill itself is model-invoked, so it's listed everywhere: type `/wizard` in Claude Code or `$wizard` in Codex, or just describe the setup you're stuck on. Being model-invoked also keeps it clear of [#693](https://github.com/mattpocock/skills/issues/693), where Claude's desktop and web apps drop *user-invoked* skills from the [model](https://www.aihero.dev/ai-coding-dictionary/model)'s listing and report them as not installed.
+Скрипт работает. Это обычный bash, и он выполняется одинаково, какой бы [harness](https://www.aihero.dev/ai-coding-dictionary/harness) его ни сгенерировал. Сам skill вызывается моделью, поэтому он перечислен везде: наберите `/wizard` в Claude Code или `$wizard` в Codex, или просто опишите настройку, на которой застряли. То, что он вызывается моделью, также держит его в стороне от [#693](https://github.com/mattpocock/skills/issues/693), где десктопное и веб-приложения Claude выкидывают skills, *вызываемые пользователем*, из списка [модели](https://www.aihero.dev/ai-coding-dictionary/model) и сообщают, что они не установлены.
 
-**Didn't this used to be user-invoked?**
+**Разве он раньше не вызывался пользователем?**
 
-It did. It's now model-invoked, so the agent reaches for it unprompted when it hits a step you have to take. Nothing you could do before stopped working. Model invocation lets the agent call the skill as well as you, so `/wizard` behaves as it did. The change fixes one failure. Before, an agent that hit a credentials wall mid-build dumped six numbered steps into the chat for you to follow by hand. Now it writes a wizard.
+Вызывался. Теперь он вызывается моделью, поэтому агент берёт его без просьбы, когда упирается в шаг, который должны сделать вы. Ничто из того, что вы могли делать раньше, не перестало работать. Вызов моделью позволяет агенту вызывать skill так же, как вы, поэтому `/wizard` ведёт себя как раньше. Изменение чинит один сбой. Раньше агент, который посреди сборки упирался в стену учётных данных, вываливал в чат шесть нумерованных шагов, чтобы вы прошли их вручную. Теперь он пишет мастер.
 
-**It used to be in `in-progress/`. Where is it now?**
+**Раньше он был в `in-progress/`. Где он теперь?**
 
-`engineering/`, as of v1.2. It graduated out of the beta bucket and now ships in the plugin, so it arrives with the rest of the promoted set rather than needing an individual install. Its behaviour didn't change on graduation.
+В `engineering/`, начиная с v1.2. Он вышел из бета-корзины и теперь поставляется в плагине, поэтому приходит вместе с остальным продвигаемым набором, а не требует отдельной установки. Поведение при выпуске не изменилось.
 
-## It's working if
+## Работает, если
 
-- You're shown an ordered list of stages, and the values each one produces, and asked to confirm, before any script exists.
-- Every URL is opened before the value from that page is asked for. You're never asked to paste something you haven't been sent to fetch.
-- Secrets are typed blind. Nothing sensitive echoes into your scrollback.
-- Each stage fits one screen. Nothing you still need has scrolled away.
-- Ctrl-C and re-run picks up where you left off, offering the values already saved as defaults.
-- The final screen lists what it wrote, and separately lists what it couldn't do and you have to finish by hand.
+- Вам показывают упорядоченный список этапов и значения, которые каждый из них производит, и просят подтвердить, до того как появится любой скрипт.
+- Каждый URL открывается до того, как спрашивают значение с этой страницы. Вас никогда не просят вставить то, за чем вас ещё не отправили.
+- Секреты вводятся вслепую. Ничего чувствительного не эхом попадает в scrollback.
+- Каждый этап помещается на один экран. Ничего из того, что вам ещё нужно, не уехало вверх.
+- Ctrl-C и повторный запуск подхватывают с места остановки, предлагая уже сохранённые значения как значения по умолчанию.
+- Финальный экран перечисляет, что он записал, и отдельно перечисляет, чего не смог сделать и что вам нужно закончить вручную.
 
-## Where it fits
+## Где стоит
 
-`wizard` is a reach-for-it-anytime standalone, sitting at the line where automation stops and a human has to click. Its nearest neighbour is [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills), because both exist to get a repo into a working state. That one configures this skill set, and `wizard` generates a setup path for everything else. It also pairs with [implement](https://aihero.dev/skills-implement): when a build lands a feature that needs credentials or a manual cutover, a wizard covers the steps only a human can do. When you're unsure which skill fits the moment, [ask-matt](https://aihero.dev/skills-ask-matt) routes you.
+`wizard` это самостоятельный skill, который можно взять в любой момент, на линии, где автоматизация останавливается и человеку нужно кликнуть. Ближайший сосед: [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills), потому что оба существуют, чтобы привести репозиторий в рабочее состояние. Тот настраивает этот набор skills, а `wizard` генерирует путь настройки для всего остального. Он также сочетается с [implement](https://aihero.dev/skills-implement): когда сборка приземляет функцию, которой нужны учётные данные или ручное переключение, мастер покрывает шаги, которые может сделать только человек. Когда не уверены, какой skill подходит к моменту, [ask-matt](https://aihero.dev/skills-ask-matt) маршрутизирует вас.

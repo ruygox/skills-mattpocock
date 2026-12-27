@@ -1,95 +1,95 @@
-## What it does
+## Что делает
 
-`implement` builds work that has already been decided. You point it at a [ticket](https://www.aihero.dev/ai-coding-dictionary/ticket), a [spec](https://www.aihero.dev/ai-coding-dictionary/spec), or the plan you just agreed in the conversation, and it writes the code, drives [tdd](https://aihero.dev/skills-tdd) at the seams, typechecks as it goes, runs [code-review](https://aihero.dev/skills-code-review) at the end, and commits to the current branch.
+`implement` собирает работу, которая уже решена. Вы указываете ему [ticket](https://www.aihero.dev/ai-coding-dictionary/ticket), [spec](https://www.aihero.dev/ai-coding-dictionary/spec) или план, который только что согласовали в разговоре, и он пишет код, ведёт [tdd](https://aihero.dev/skills-tdd) на швах, по ходу проверяет типы, в конце запускает [code-review](https://aihero.dev/skills-code-review) и коммитит в текущую ветку.
 
-It never reopens the plan. There is no interview, no clarifying round, no proposal of a different approach. Whatever was settled upstream is the input, and the skill's whole job is to turn that into a commit. That is what separates it from typing "build this" at a fresh [agent](https://www.aihero.dev/ai-coding-dictionary/agent), which often redesigns the work while it builds it.
+Он никогда не открывает план заново. Нет интервью, нет круга уточнений, нет предложения другого подхода. Всё, что решили выше по потоку, является входом, и вся задача skill: превратить это в коммит. Это отличает его от фразы "build this" свежему [агенту](https://www.aihero.dev/ai-coding-dictionary/agent), который часто перепроектирует работу, пока её собирает.
 
-## When to reach for it
+## Когда брать
 
-You invoke this by typing `/implement` yourself, and the agent won't reach for it on its own. It ships with `disable-model-invocation: true`, so no other skill can call it either. Wherever [ask-matt](https://aihero.dev/skills-ask-matt) or [to-tickets](https://aihero.dev/skills-to-tickets) says "then `/implement` per ticket", that is an instruction to you, not something the agent will do unprompted.
+Вы вызываете это, сами набрав `/implement`, и агент не возьмёт его сам. Он поставляется с `disable-model-invocation: true`, поэтому другой skill тоже не может его вызвать. Везде, где [ask-matt](https://aihero.dev/skills-ask-matt) или [to-tickets](https://aihero.dev/skills-to-tickets) говорит "then `/implement` per ticket", это инструкция вам, а не то, что агент сделает без просьбы.
 
-Where the work currently lives decides whether this is the right skill:
+Где сейчас живёт работа, решает, подходит ли этот skill:
 
-| The work is… | Reach for |
+| Работа находится… | Берите |
 | --- | --- |
-| A ticket on the tracker | `/implement #42`, one ticket per [session](https://www.aihero.dev/ai-coding-dictionary/session), [clearing](https://www.aihero.dev/ai-coding-dictionary/clearing) context between tickets |
-| A spec, not yet split up, and the build spans sessions | [to-tickets](https://aihero.dev/skills-to-tickets) first, then `/implement` per ticket |
-| A spec, and the build is small | `/implement` directly against the spec |
-| Only in the conversation you just had, and it's still small | `/implement` right there, in the same window |
-| Not written down anywhere yet | [grill-with-docs](https://aihero.dev/skills-grill-with-docs), or [grill-me](https://aihero.dev/skills-grill-me) if there's no codebase |
-| One concrete behaviour you want test-first, with no spec | [tdd](https://aihero.dev/skills-tdd) directly |
-| Already built, and you want it checked | [code-review](https://aihero.dev/skills-code-review) directly |
+| Ticket в трекере | `/implement #42`, один ticket на [сессию](https://www.aihero.dev/ai-coding-dictionary/session), с [очисткой](https://www.aihero.dev/ai-coding-dictionary/clearing) контекста между tickets |
+| Spec, ещё не разрезанный, и сборка занимает несколько сессий | Сначала [to-tickets](https://aihero.dev/skills-to-tickets), затем `/implement` на каждый ticket |
+| Spec, и сборка маленькая | `/implement` прямо по spec |
+| Только в разговоре, который вы только что вели, и он всё ещё маленький | `/implement` прямо там, в том же окне |
+| Ещё нигде не записана | [grill-with-docs](https://aihero.dev/skills-grill-with-docs), или [grill-me](https://aihero.dev/skills-grill-me), если нет кодовой базы |
+| Одно конкретное поведение, которое вы хотите test-first, без spec | Напрямую [tdd](https://aihero.dev/skills-tdd) |
+| Уже собрана, и вы хотите её проверить | Напрямую [code-review](https://aihero.dev/skills-code-review) |
 
-The same-session case is worth naming because the skill's own first line doesn't cover it. `SKILL.md` says "the spec or tickets", which pushes the [model](https://www.aihero.dev/ai-coding-dictionary/model) to look for a file that doesn't exist. If the plan lives only in the thread, say so when you invoke it.
+Случай той же сессии стоит назвать, потому что первая строка самого skill его не покрывает. `SKILL.md` говорит "the spec or tickets", и это толкает [модель](https://www.aihero.dev/ai-coding-dictionary/model) искать файл, которого нет. Если план живёт только в треде, скажите об этом при вызове.
 
-## Prerequisites
+## Что нужно заранее
 
-`implement` commits to the branch you are on. It does not create one, and it does not ask. Check you are on the branch you want the work on before you start.
+`implement` коммитит в ветку, на которой вы находитесь. Он не создаёт ветку и не спрашивает. Перед стартом проверьте, что вы на той ветке, куда хотите положить работу.
 
-If the tickets came from [to-tickets](https://aihero.dev/skills-to-tickets), [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) configured the tracker they live on. `code-review` reads the same configuration to find the originating spec at close-out.
+Если tickets пришли из [to-tickets](https://aihero.dev/skills-to-tickets), [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) настроил трекер, на котором они живут. `code-review` читает ту же конфигурацию, чтобы при закрытии найти исходный spec.
 
-## What one run does
+## Что делает один прогон
 
-A run has five steps, in order:
+У прогона пять шагов, по порядку:
 
-1. Read the ticket and its spec, if it has one, and work out the seams.
-2. Drive [tdd](https://aihero.dev/skills-tdd) at the pre-agreed seams, one red-green slice at a time.
-3. Typecheck often, run single test files as it goes.
-4. Run the full test suite once, at the end.
-5. Run [code-review](https://aihero.dev/skills-code-review), then commit to the current branch.
+1. Прочитать ticket и его spec, если он есть, и выяснить швы.
+2. Вести [tdd](https://aihero.dev/skills-tdd) на заранее согласованных швах, по одному red-green срезу за раз.
+3. Часто проверять типы, по ходу запускать отдельные файлы тестов.
+4. Один раз в конце запустить полный набор тестов.
+5. Запустить [code-review](https://aihero.dev/skills-code-review), затем закоммитить в текущую ветку.
 
-One run covers one ticket. The tickets [to-tickets](https://aihero.dev/skills-to-tickets) produces are tracer-bullet vertical slices sized to fit a single fresh [context window](https://www.aihero.dev/ai-coding-dictionary/context-window), so the intended rhythm is: clear context, implement one ticket, commit, clear again. Each run needs only its ticket and the spec, so you can discard the previous ticket's context.
+Один прогон покрывает один ticket. Tickets, которые производит [to-tickets](https://aihero.dev/skills-to-tickets), это вертикальные tracer-bullet срезы, рассчитанные на одно свежее [окно контекста](https://www.aihero.dev/ai-coding-dictionary/context-window), поэтому задуманный ритм такой: очистить контекст, реализовать один ticket, закоммитить, снова очистить. Каждому прогону нужны только его ticket и spec, поэтому контекст предыдущего ticket можно отбросить.
 
-## Pre-agreed seams
+## Заранее согласованные швы
 
-The skill's central idea is the **seam**, the public boundary you observe behaviour at without reaching inside. Tests live at seams. When the seam is agreed before any code exists, the tests last, and you can rewrite the implementation underneath without changing them.
+Центральная идея skill: **seam**, публичная граница, на которой вы наблюдаете поведение, не заглядывая внутрь. Тесты живут на швах. Когда шов согласован до того, как появился код, тесты живут долго, и реализацию под ними можно переписать, не меняя тесты.
 
-The "pre-agreed" part matters, and it is also the skill's weakest point. Nothing inside `implement` agrees the seams. `tdd` is the skill that asks, and it refuses to write a test at an unconfirmed seam. So in practice the agreement happens either upstream in the spec, or in the first exchange of the run. If it happens nowhere, the run becomes "just write the code" and nothing warns you. Naming the seams in the spec is what stops that.
+Часть про "заранее согласованные" важна, и это же самое слабое место skill. Внутри `implement` ничто швы не согласовывает. Спрашивает skill `tdd`, и он отказывается писать тест на неподтверждённом шве. Поэтому на практике согласование происходит либо выше по потоку в spec, либо в первом обмене прогона. Если оно не происходит нигде, прогон становится "просто напиши код", и ничто вас не предупреждает. Назвать швы в spec: то, что это останавливает.
 
-## Common questions
+## Частые вопросы
 
-**It finished, but my ticket is still open and the acceptance criteria are still unchecked.**
+**Он закончил, но мой ticket всё ещё открыт, и критерии приёмки всё ещё не отмечены.**
 
-Correct, and expected. `implement` has no completion step. It ends at the commit and never touches the work item. This is the same on GitHub Issues and on the local markdown tracker, so it is not a tracker integration problem. It also does not act on the findings `code-review` produced, and does not tick the `- [ ]` boxes on the originating issue. Close the ticket and reconcile the criteria yourself. This matters most on a dependency chain, because `to-tickets` defines the frontier as tickets whose blockers are all closed. If nothing gets closed, nothing ever becomes visibly unblocked.
+Верно, и так и задумано. У `implement` нет шага завершения. Он заканчивается коммитом и никогда не трогает рабочий элемент. Так и на GitHub Issues, и на локальном markdown-трекере, поэтому это не проблема интеграции с трекером. Он также не действует по находкам, которые произвёл `code-review`, и не отмечает галочки `- [ ]` на исходном issue. Закройте ticket и сведите критерии сами. Это важнее всего на цепочке зависимостей, потому что `to-tickets` определяет frontier как tickets, у которых все блокеры закрыты. Если ничего не закрывается, ничто никогда не становится видимо разблокированным.
 
-**Can I point it at all my tickets at once, or run several in parallel?**
+**Можно ли указать ему все мои tickets сразу или запустить несколько параллельно?**
 
-Not with `/implement`: one invocation, one ticket. For a whole spec in one run, use [implement-spec](https://aihero.dev/skills-implement-spec), which gives each ticket on the ready frontier to a [subagent](https://www.aihero.dev/ai-coding-dictionary/subagent) in its own worktree, then merges the results onto one integration branch. Running several `/implement` sessions side by side in one checkout is worse than unsupported. One field report describes a `git commit --amend` in one session landing on another session's commit, a stash vanishing from `refs/stash`, and commits landing on the wrong branch, all in a single afternoon across three issues. The sessions share one working directory, one index, and one HEAD. Users work around this with git worktrees, but `refs/stash` is shared across worktrees too, so worktrees alone do not fix the stash case.
+Не через `/implement`: один вызов, один ticket. Для целого spec за один прогон используйте [implement-spec](https://aihero.dev/skills-implement-spec), который отдаёт каждый ticket на готовом frontier [субагенту](https://www.aihero.dev/ai-coding-dictionary/subagent) в его собственном worktree, затем сливает результаты на одну integration-ветку. Запускать несколько сессий `/implement` рядом в одной рабочей копии хуже, чем просто не поддерживается. Один полевой отчёт описывает, как `git commit --amend` в одной сессии лёг на коммит другой сессии, stash исчез из `refs/stash`, и коммиты легли не на ту ветку, всё за один день по трём issues. Сессии делят одну рабочую директорию, один индекс и один HEAD. Пользователи обходят это через git worktrees, но `refs/stash` тоже общий между worktrees, поэтому одни worktrees не чинят случай со stash.
 
-**Can it open a pull request instead of committing?**
+**Может ли он открыть pull request вместо коммита?**
 
-Not built in. It commits straight to the current branch. Several people find this too eager, because the code lands before they can verify it works. There is no configuration flag and no PR mode. People override it in the invocation ("commit to a branch and open a PR") or by editing their local copy of the skill. When the agent does write the PR, [pr](https://aihero.dev/skills-pr) shapes its body.
+Из коробки нет. Он коммитит прямо в текущую ветку. Нескольким людям это кажется слишком поспешным, потому что код приземляется до того, как они могут проверить, что он работает. Нет флага конфигурации и нет режима PR. Люди переопределяют это при вызове ("commit to a branch and open a PR") или правят свою локальную копию skill. Когда агент всё же пишет PR, [pr](https://aihero.dev/skills-pr) задаёт форму его тела.
 
-**Can I keep the review out of the run?**
+**Можно ли оставить ревью вне прогона?**
 
-Yes. Some people do not want it there, because an agent reviewing the code it just wrote is biased toward its own solution. Running [code-review](https://aihero.dev/skills-code-review) in a fresh session against a fixed point is a valid alternative. The same bias is why that skill runs its two axes in separate sub-agents.
+Да. Некоторым людям оно там не нужно, потому что агент, который ревьюит код, который только что написал, склонен к собственному решению. Запустить [code-review](https://aihero.dev/skills-code-review) в свежей сессии против фиксированной точки: допустимая альтернатива. То же смещение: причина, по которой тот skill ведёт две оси в отдельных sub-agents.
 
-**One ticket burned 150k tokens. Am I using it wrong?**
+**Один ticket сжёг 150k токенов. Я неправильно им пользуюсь?**
 
-Probably not. The ticket is more likely too big. A run does codebase exploration, a red-green loop per seam, a full suite, and a review, so a non-trivial ticket exceeding 100k [tokens](https://www.aihero.dev/ai-coding-dictionary/token) is normal rather than a sign something broke. The fix is upstream. Right-size the tickets in [to-tickets](https://aihero.dev/skills-to-tickets) so each fits one fresh window. If a single ticket keeps going over, split it rather than raising the [effort](https://www.aihero.dev/ai-coding-dictionary/effort) level.
+Скорее нет. Скорее ticket слишком большой. Прогон делает исследование кодовой базы, red-green цикл на каждый шов, полный набор тестов и ревью, поэтому нетривиальный ticket свыше 100k [токенов](https://www.aihero.dev/ai-coding-dictionary/token) нормален, а не знак, что что-то сломалось. Исправление выше по потоку. Правильно нарежьте tickets в [to-tickets](https://aihero.dev/skills-to-tickets), чтобы каждый помещался в одно свежее окно. Если один ticket продолжает выходить за предел, разрежьте его, а не поднимайте уровень [effort](https://www.aihero.dev/ai-coding-dictionary/effort).
 
-**`/implement #2` in a fresh session worked on something completely unrelated.**
+**`/implement #2` в свежей сессии работал над чем-то совершенно посторонним.**
 
-The agent resolved `#2` against another numbered list in context, such as a todo file or checklist, rather than the configured tracker. `implement` now fetches a passed reference (and its spec, if any) from the issue tracker, states the ticket's title before starting, and asks when the reference is ambiguous. Check that title matches the ticket you meant; passing the issue URL or `owner/repo#2` removes the ambiguity entirely.
+Агент разрешил `#2` против другого нумерованного списка в контексте, например файла todo или чеклиста, а не настроенного трекера. Теперь `implement` забирает переданную ссылку (и её spec, если он есть) из трекера issues, называет заголовок ticket до старта и спрашивает, когда ссылка неоднозначна. Проверьте, что заголовок совпадает с ticket, который вы имели в виду; передача URL issue или `owner/repo#2` полностью снимает неоднозначность.
 
-## It's working if
+## Работает, если
 
-- The session opens by reading the ticket or spec and restating what it will build, rather than asking you what to build.
-- You can see an actual `tdd` Skill tool call in the trace, not just tests appearing in the diff.
-- Typechecks and single test files run repeatedly during the run, and the full suite runs once near the end.
-- The run reaches a commit on your current branch without you prompting it to carry on.
-- The diff is one ticket's worth of change: a vertical slice through every layer, not several tickets swept together.
+- Сессия открывается чтением ticket или spec и пересказом того, что будет собрано, а не вопросом вам, что строить.
+- В трассировке видно настоящий вызов инструмента Skill для `tdd`, а не только тесты, появившиеся в diff.
+- Проверки типов и отдельные файлы тестов запускаются многократно во время прогона, а полный набор запускается один раз ближе к концу.
+- Прогон доходит до коммита на текущей ветке без того, чтобы вы просили его продолжать.
+- Diff это изменение размером в один ticket: вертикальный срез через каждый слой, а не несколько tickets, сметенных вместе.
 
-## Where it fits
+## Где стоит
 
-`implement` is the build step of the main chain:
+`implement` это шаг сборки основной цепочки:
 
 ```txt
 grill-with-docs → to-spec → to-tickets → implement → code-review → retro
 ```
 
-Its neighbours are [to-tickets](https://aihero.dev/skills-to-tickets), which produces the tickets it consumes and declares the blocking edges that decide their order; [tdd](https://aihero.dev/skills-tdd), which it drives internally at each seam; and [code-review](https://aihero.dev/skills-code-review), which it runs before committing. It sits downstream of the planning skills and trusts them. It does not re-validate the shape of what it was handed, so a badly-structured map or a horizontally-layered ticket gets built as written.
+Его соседи: [to-tickets](https://aihero.dev/skills-to-tickets), который производит tickets, которые он потребляет, и объявляет блокирующие рёбра, решающие их порядок; [tdd](https://aihero.dev/skills-tdd), который он ведёт внутри на каждом шве; и [code-review](https://aihero.dev/skills-code-review), который он запускает перед коммитом. Он стоит ниже skills планирования и доверяет им. Он не перепроверяет форму того, что ему передали, поэтому плохо устроенная карта или горизонтально нарезанный ticket будут собраны как написано.
 
-That trust is why [wayfinder](https://aihero.dev/skills-wayfinder) merges onto the chain at [to-spec](https://aihero.dev/skills-to-spec) rather than looping its map straight into `implement`. Go straight to `implement` from a map only when the effort turned out small.
+Из-за этого доверия [wayfinder](https://aihero.dev/skills-wayfinder) вливается в цепочку на [to-spec](https://aihero.dev/skills-to-spec), а не зацикливает свою карту прямо в `implement`. Идите из карты сразу в `implement` только когда работа оказалась маленькой.
 
-[ask-matt](https://aihero.dev/skills-ask-matt) is the router over the whole set when you are not sure which flow you are in.
+[ask-matt](https://aihero.dev/skills-ask-matt) это маршрутизатор по всему набору, когда вы не уверены, в каком потоке находитесь.

@@ -1,35 +1,35 @@
-Skills are organized into bucket folders under `skills/`:
+Skills разложены по корзинам внутри `skills/`:
 
-- `engineering/`: daily code work
-- `productivity/`: daily non-code workflow tools
-- `misc/`: kept around but rarely used, not promoted
-- `in-progress/`: beta: public on purpose, feedback wanted, not shipped in the plugin
-- `deprecated/`: no longer used
+- `engineering/`: повседневная работа с кодом
+- `productivity/`: повседневные инструменты процесса, не связанные с кодом
+- `misc/`: оставлены, но редко используются, не продвигаются
+- `in-progress/`: бета: специально публичные, нужна обратная связь, в плагин не входят
+- `deprecated/`: больше не используются
 
-Every skill in `engineering/` or `productivity/` (the **promoted** buckets) must have a reference in the top-level `README.md` and an entry in `.claude-plugin/plugin.json`'s `skills` array (the Claude Code plugin ships exactly the promoted set). Skills in `misc/`, `in-progress/`, and `deprecated/` must not appear in either.
+Каждый skill в `engineering/` или `productivity/` (это **продвигаемые** корзины) должен быть упомянут в корневом `README.md` и присутствовать в массиве `skills` файла `.claude-plugin/plugin.json` (плагин Claude Code поставляет ровно продвигаемый набор). Skills из `misc/`, `in-progress/` и `deprecated/` не должны появляться ни там, ни там.
 
-Install commands are copied verbatim from [.agents/install-block.md](./.agents/install-block.md). `.claude-plugin/marketplace.json` is the repo's own marketplace. Every agent except Claude Code installs from it to get automatic updates, and Claude Code uses `claude-plugins-official`. Run `claude plugin validate . --strict` after touching either manifest. [ADR 0002](./.agents/adr/0002-ship-as-a-claude-code-plugin.md) records why.
+Команды установки копируются дословно из [.agents/install-block.md](./.agents/install-block.md). `.claude-plugin/marketplace.json` является собственным marketplace репозитория. Каждый агент, кроме Claude Code, ставит skills оттуда, чтобы получать автоматические обновления, а Claude Code использует `claude-plugins-official`. После правки любого из манифестов запустите `claude plugin validate . --strict`. [ADR 0002](./.agents/adr/0002-ship-as-a-claude-code-plugin.md) объясняет почему.
 
-Each skill entry in the top-level `README.md` must link the skill name to its `SKILL.md`.
+Каждая запись skill в корневом `README.md` должна ссылаться именем skill на его `SKILL.md`.
 
-Each bucket folder has a `README.md` that lists every skill in the bucket with a one-line description, with the skill name linked to its `SKILL.md`. The promoted buckets' `README.md`s and the top-level `README.md` group entries into **User-invoked** and **Model-invoked**; non-promoted bucket `README.md`s (`misc/`, `in-progress/`) use a flat list.
+В каждой корзине есть `README.md` со списком всех skills корзины и однострочным описанием; имя skill ссылается на его `SKILL.md`. `README.md` продвигаемых корзин и корневой `README.md` группируют записи на **Вызывается пользователем** и **Вызывается моделью**; `README.md` непродвигаемых корзин (`misc/`, `in-progress/`) используют плоский список.
 
-Skills in `engineering/` and `productivity/` also have a human-facing docs page at `docs/<bucket>/<skill-name>.md` (the docs tree mirrors those two bucket folders under `skills/`). The published URL is `https://aihero.dev/skills-<skill-name>` regardless of bucket: the docs path is repo organisation only. When you add, rename, or change the behaviour of a skill in `engineering/` or `productivity/`, create or re-sync its docs page following [.agents/writing-docs.md](./.agents/writing-docs.md). A finished page carries four sections: **What it does**, **When to reach for it**, **Common questions**, and **It's working if**. `writing-docs.md` holds the template, the section order, and where to hunt for the questions. Skills in the non-promoted buckets (`misc/`, `in-progress/`, `deprecated/`) get **no** docs page. The one exception is a promoted skill removed outright: its page stays, marked archived (see `writing-docs.md`).
+У skills из `engineering/` и `productivity/` также есть страница документации для человека: `docs/<bucket>/<skill-name>.md` (дерево docs повторяет эти две корзины внутри `skills/`). Публичный URL: `https://aihero.dev/skills-<skill-name>` независимо от корзины: путь docs нужен только для организации репозитория. Когда вы добавляете, переименовываете skill в `engineering/` или `productivity/` или меняете его поведение, создайте или заново синхронизируйте страницу документации по [.agents/writing-docs.md](./.agents/writing-docs.md). Готовая страница содержит четыре раздела: **Что делает**, **Когда брать**, **Частые вопросы** и **Работает, если**. В `writing-docs.md` лежат шаблон, порядок разделов и места, где искать вопросы. Skills из непродвигаемых корзин (`misc/`, `in-progress/`, `deprecated/`) страницы документации **не** получают. Единственное исключение: продвигаемый skill удалён целиком; тогда страница остаётся с пометкой архива (см. `writing-docs.md`).
 
-Every `SKILL.md` is either user-invoked (`disable-model-invocation: true` plus `policy.allow_implicit_invocation: false` in `agents/openai.yaml`, reachable only by the human) or model-invoked (model- or user-reachable). See [.agents/invocation.md](./.agents/invocation.md).
+Каждый `SKILL.md` либо вызывается пользователем (`disable-model-invocation: true` плюс `policy.allow_implicit_invocation: false` в `agents/openai.yaml`, доступен только человеку), либо вызывается моделью (доступен модели или человеку). См. [.agents/invocation.md](./.agents/invocation.md).
 
-[`ask-matt`](./skills/engineering/ask-matt/SKILL.md) is the router that maps every user-reachable skill and how they relate. The same trigger that re-syncs a docs page applies to it: whenever you add, rename, remove, or change how a user-reachable skill fits the flows, re-read `ask-matt`'s `SKILL.md` and update it so the map stays accurate: a new skill it never mentions, or a stale one it still routes to, is a router that lies.
+[`ask-matt`](./skills/engineering/ask-matt/SKILL.md) является маршрутизатором: он сопоставляет каждый skill, доступный пользователю, и показывает, как они связаны. Тот же повод, что заново синхронизирует страницу документации, относится и к нему: когда вы добавляете, переименовываете, удаляете skill или меняете его место в потоках, перечитайте `SKILL.md` у `ask-matt` и обновите его, чтобы карта оставалась верной. Новый skill, который он ни разу не упоминает, или устаревший, на который он всё ещё ведёт, означает, что маршрутизатор врёт.
 
-To (re)link every skill outside `deprecated/` and `misc/` into the local harness skill directories (`~/.claude/skills`, `~/.agents/skills`), run `scripts/link-skills.sh`. Each entry is a symlink into this repo, so a `git pull` keeps installed skills current; re-run the script after adding, removing, or renaming a skill.
+Чтобы (заново) связать каждый skill вне `deprecated/` и `misc/` с локальными каталогами skills harness (`~/.claude/skills`, `~/.agents/skills`), запустите `scripts/link-skills.sh`. Каждая запись является символической ссылкой в этот репозиторий, поэтому `git pull` держит установленные skills актуальными; после добавления, удаления или переименования skill скрипт нужно запустить снова.
 
-No em-dashes anywhere in this repo's prose (`SKILL.md` files, docs, `README.md`, `CHANGELOG.md`, ADRs, changesets, code comments). Where a sentence reaches for one, rewrite it instead with a comma, colon, period, parentheses, or a conjunction, whichever the sentence actually wants; never do a blind character substitution.
+Никаких em-dash в прозе этого репозитория (файлы `SKILL.md`, docs, `README.md`, `CHANGELOG.md`, ADR, changesets, комментарии в коде). Если предложение тянется к нему, перепишите его через запятую, двоеточие, точку, скобки или союз, в зависимости от того, чего предложение на самом деле хочет; никогда не делайте слепую замену символа.
 
-Every skill that dispatches a subagent says to start it with a fresh context window. Some harnesses (Codex, for one) fork the parent conversation by default, and a fork inherits the parent's context, which is what the subagent was meant to escape.
+Каждый skill, который запускает subagent, говорит стартовать его со свежим окном контекста. Некоторые harness (например Codex) по умолчанию форкают родительский разговор, а форк наследует контекст родителя, от которого subagent как раз должен был уйти.
 
-This checkout is a fork of `mattpocock/skills`. Daily work, pushes, issues, and pull requests go to `ruygox/skills-mattpocock` (`origin`). `upstream` is fetch-only. To update the fork from the original author, follow [`FORK.md`](./FORK.md). Do not open a pull request into `mattpocock/skills` unless the human asks.
+Эта рабочая копия является форком `mattpocock/skills`. Повседневная работа, push, issues и pull request идут в `ruygox/skills-mattpocock` (`origin`). `upstream` доступен только для fetch. Чтобы обновить форк от исходного автора, следуйте [`FORK.md`](./FORK.md). Не открывайте pull request в `mattpocock/skills`, пока человек об этом не попросил. Конфликты с автором при обновлении форка решайте по смыслу, а не по совпадению формулировок: документы здесь на русском, команды и имена skills остаются как у автора, если автор их не менял.
 
 ## Agent skills
 
-### Triage labels
+### Метки triage
 
-Canonical names, unchanged. See `docs/agents/triage-labels.md`. Issues are judged against [`SCOPE.md`](./SCOPE.md).
+Канонические имена, без изменений. См. `docs/agents/triage-labels.md`. Issues судят по [`SCOPE.md`](./SCOPE.md).

@@ -1,30 +1,30 @@
 # Matt Pocock Skills
 
-A collection of agent skills (slash commands and behaviors) loaded by Claude Code. Skills are organized into buckets and consumed by per-repo configuration emitted by `/setup-matt-pocock-skills`.
+Набор agent skills (slash-команды и поведения), которые загружает Claude Code. Skills разложены по корзинам и используют конфигурацию репозитория, которую создаёт `/setup-matt-pocock-skills`.
 
-## Language
+## Язык
 
 **Issue tracker**:
-The tool that hosts a repo's issues: GitHub Issues, Linear, a local `.scratch/` markdown convention, or similar. Skills like `to-tickets`, `to-spec`, and `triage` read from and write to it.
-_Avoid_: backlog manager, backlog backend, issue host
+Инструмент, в котором живут issues репозитория: GitHub Issues, Linear, локальная markdown-договорённость `.scratch/` или аналог. Skills вроде `to-tickets`, `to-spec` и `triage` читают из него и пишут в него.
+_Избегать_: backlog manager, backlog backend, issue host
 
 **Issue**:
-A single tracked unit of work inside an **Issue tracker**: a bug, task, spec, or slice produced by `to-tickets`.
-_Avoid_: ticket (use only when quoting external systems that call them tickets, or for a **Decision ticket**, see below)
+Одна отслеживаемая единица работы внутри **Issue tracker**: баг, задача, spec или срез, который создаёт `to-tickets`.
+_Избегать_: ticket (использовать только когда цитируются внешние системы, которые называют их tickets, или для **Decision ticket**, см. ниже)
 
 **Decision ticket**:
-A `wayfinder` unit: a child **Issue** of a `wayfinder:map` holding a *question* whose resolution is a decision, not a slice of a build to execute. The **decision** qualifier is what keeps it distinct from an implementation ticket; `wayfinder` introduces the term, then uses "ticket".
+Единица `wayfinder`: дочерний **Issue** у `wayfinder:map`, который держит *вопрос*, чьё разрешение является решением, а не срезом сборки для исполнения. Уточнение **decision** отличает его от implementation ticket; `wayfinder` вводит термин, затем использует слово "ticket".
 
 **Triage role**:
-A canonical state-machine label applied to an **Issue** during triage (e.g. `needs-triage`, `ready-for-afk`). Each role maps to a real label string in the **Issue tracker** via `docs/agents/triage-labels.md`.
+Каноническая метка конечного автомата, которую ставят на **Issue** во время triage (например `needs-triage`, `ready-for-afk`). Каждая роль сопоставляется с реальной строкой метки в **Issue tracker** через `docs/agents/triage-labels.md`.
 
-## Relationships
+## Связи
 
-- An **Issue tracker** holds many **Issues**
-- An **Issue** carries one **Triage role** at a time
-- A **Decision ticket** is an **Issue** (a child of a `wayfinder:map`)
+- **Issue tracker** содержит много **Issues**
+- У **Issue** одновременно одна **Triage role**
+- **Decision ticket** является **Issue** (дочерним для `wayfinder:map`)
 
-## Flagged ambiguities
+## Зафиксированные неоднозначности
 
-- "backlog" was previously used to mean both the *tool* hosting issues and the *body of work* inside it. Resolved: the tool is the **Issue tracker**; "backlog" is no longer used as a domain term.
-- "backlog backend" / "backlog manager". Resolved: collapsed into **Issue tracker**.
+- Слово "backlog" раньше означало и *инструмент*, где лежат issues, и *объём работы* внутри него. Решение: инструмент называется **Issue tracker**; "backlog" больше не используется как термин предметной области.
+- "backlog backend" / "backlog manager". Решение: свёрнуто в **Issue tracker**.

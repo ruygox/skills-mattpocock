@@ -1,17 +1,17 @@
-# Fork workflow
+# Работа с форком
 
-This repository is a fork of [mattpocock/skills](https://github.com/mattpocock/skills). Daily work happens in [ruygox/skills-mattpocock](https://github.com/ruygox/skills-mattpocock). Upstream stays connected so this fork can pull later changes.
+Этот репозиторий является форком [mattpocock/skills](https://github.com/mattpocock/skills). Повседневная работа идёт в [ruygox/skills-mattpocock](https://github.com/ruygox/skills-mattpocock). Связь с исходным репозиторием сохраняется, чтобы позже можно было забрать изменения автора.
 
 ## Remotes
 
-| Remote | URL | Access |
+| Remote | URL | Доступ |
 | --- | --- | --- |
-| `origin` | `https://github.com/ruygox/skills-mattpocock.git` | fetch and push |
-| `upstream` | `https://github.com/mattpocock/skills.git` | fetch only (`push` URL is `no_push`) |
+| `origin` | `https://github.com/ruygox/skills-mattpocock.git` | fetch и push |
+| `upstream` | `https://github.com/mattpocock/skills.git` | только fetch (`push` URL равен `no_push`) |
 
-Push, pull requests, issues, and `gh` commands target `origin`. Do not open a pull request into `mattpocock/skills` unless that is an explicit request.
+Push, pull request, issues и команды `gh` направлены в `origin`. Не открывайте pull request в `mattpocock/skills`, пока об этом явно не попросили.
 
-One-time setup for a new clone:
+Разовая настройка нового клона:
 
 ```shell
 git remote add upstream https://github.com/mattpocock/skills.git
@@ -20,16 +20,16 @@ git config --local remote.pushDefault origin
 gh repo set-default ruygox/skills-mattpocock
 ```
 
-If `upstream` already exists, skip `git remote add` and only set the push URL.
+Если `upstream` уже есть, пропустите `git remote add` и задайте только push URL.
 
-Check the setup:
+Проверка настройки:
 
 ```shell
 git remote -v
 gh repo set-default --view
 ```
 
-Expected remotes:
+Ожидаемые remotes:
 
 ```text
 origin    https://github.com/ruygox/skills-mattpocock.git (fetch)
@@ -38,15 +38,15 @@ upstream  https://github.com/mattpocock/skills.git (fetch)
 upstream  no_push (push)
 ```
 
-`gh repo set-default --view` should print `ruygox/skills-mattpocock`.
+`gh repo set-default --view` должен напечатать `ruygox/skills-mattpocock`.
 
-## Update the fork from upstream
+## Как обновить форк из upstream
 
-Syncing copies new commits from `mattpocock/skills` into this fork. It does not send this fork's commits to the original author.
+Синхронизация копирует новые коммиты из `mattpocock/skills` в этот форк. Коммиты форка автору не отправляются.
 
-Work on a clean tree, or stash local changes first.
+Работайте на чистом дереве или сначала спрячьте локальные изменения.
 
-### Command line
+### Командная строка
 
 ```shell
 git fetch origin
@@ -56,9 +56,9 @@ git merge upstream/main
 git push origin main
 ```
 
-If `main` has no unique commits, Git fast-forwards. If both sides changed the same files, resolve the conflicts, then commit the merge and push to `origin`.
+Если у `main` нет своих коммитов, Git сделает fast-forward. Если обе стороны изменили одни и те же файлы, разрешите конфликты, затем закоммитьте merge и запушьте в `origin`.
 
-See how far the fork is from upstream before merging:
+Перед merge можно посмотреть, насколько форк разошёлся с upstream:
 
 ```shell
 git fetch upstream
@@ -66,34 +66,46 @@ git rev-list --left-right --count origin/main...upstream/main
 git log --oneline origin/main..upstream/main
 ```
 
-The two numbers are: commits on `origin/main` missing from upstream, then commits on `upstream/main` missing from the fork.
+Два числа означают: коммиты на `origin/main`, которых нет в upstream, затем коммиты на `upstream/main`, которых нет в форке.
 
 ### GitHub CLI
 
-This updates the fork on GitHub from its parent. Then pull the result locally.
+Так форк на GitHub обновляется от родителя. Затем локально заберите результат.
 
 ```shell
 gh repo sync ruygox/skills-mattpocock -b main
 git pull origin main
 ```
 
-Do not pass `--force` unless you intend to overwrite `main` on the fork.
+Не передавайте `--force`, если не собираетесь перезаписать `main` в форке.
 
-### GitHub website
+### Сайт GitHub
 
-1. Open [ruygox/skills-mattpocock](https://github.com/ruygox/skills-mattpocock).
-2. Click **Sync fork**.
-3. Click **Update branch**.
-4. Locally: `git pull origin main`.
+1. Откройте [ruygox/skills-mattpocock](https://github.com/ruygox/skills-mattpocock).
+2. Нажмите **Sync fork**.
+3. Нажмите **Update branch**.
+4. Локально выполните `git pull origin main`.
 
-If GitHub reports conflicts, it offers a pull request to resolve them. Resolve those conflicts in this fork. Do not retarget that pull request at `mattpocock/skills`.
+Если GitHub сообщит о конфликтах, он предложит pull request для их разрешения. Разрешайте эти конфликты в этом форке. Не перенацеливайте такой pull request на `mattpocock/skills`.
 
-## After the update
+## Как решать конфликты с автором
 
-Installed copies of these skills do not refresh themselves from this fork. Re-run the install or link step you use for this checkout if the updated files need to reach a local agent.
+Документы в этом форке переведены на русский, поэтому конфликт с upstream часто выглядит как расхождение текста, а не как поломка. Сравнивайте смысл, а не совпадение формулировок.
 
-## What stays in place
+1. Поймите, что изменил автор: поведение skill, правило, ссылку, команду, предупреждение.
+2. Перенесите этот смысл в русский текст форка.
+3. Команды, пути, URL, имена skills и метки оставляйте как у автора, если сам автор их не менял.
+4. Русский перевод сохраняйте. Английский абзац автора не должен затирать уже переведённый документ только потому, что строки не совпали.
+5. Если автор удалил или переименовал skill, обновите и русский документ, и ссылки на него.
 
-- GitHub still labels this repository as forked from `mattpocock/skills`.
-- The **Contribute** menu and **Sync fork** controls remain, because the fork relationship is what makes later updates possible.
-- Ignore **Contribute** and **Open pull request** when the base repository is `mattpocock/skills`.
+Конфликт считается решённым, когда форк содержит и смысл обновления автора, и русский текст этого репозитория.
+
+## После обновления
+
+Установленные копии skills сами не обновляются из этого форка. Повторите установку или линковку, которой пользуетесь для этой копии, если обновлённые файлы должны попасть к локальному агенту.
+
+## Что остаётся на месте
+
+- GitHub по-прежнему помечает репозиторий как форк `mattpocock/skills`.
+- Меню **Contribute** и **Sync fork** остаются, потому что связь с форком нужна для будущих обновлений.
+- Не нажимайте **Contribute** и **Open pull request**, если базовый репозиторий `mattpocock/skills`.

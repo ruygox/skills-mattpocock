@@ -1,86 +1,86 @@
-## What it does
+## Что делает
 
-`implement-spec` takes a [spec](https://www.aihero.dev/ai-coding-dictionary/spec) and its [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket) and lands the whole thing in one run. The orchestrating [agent](https://www.aihero.dev/ai-coding-dictionary/agent) hands each ticket to an implementer [subagent](https://www.aihero.dev/ai-coding-dictionary/subagent) working in its own git worktree, merges each finished branch into a single **integration branch**, runs [code-review](https://aihero.dev/skills-code-review) over the result, and resolves the tickets.
+`implement-spec` берёт [spec](https://www.aihero.dev/ai-coding-dictionary/spec) и его [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket) и кладёт всё это одним прогоном. Оркестрирующий [агент](https://www.aihero.dev/ai-coding-dictionary/agent) передаёт каждый ticket реализующему [субагенту](https://www.aihero.dev/ai-coding-dictionary/subagent), который работает в своём git worktree, сливает каждую готовую ветку в одну **интеграционную ветку**, прогоняет [code-review](https://aihero.dev/skills-code-review) по результату и закрывает tickets.
 
-It reads the tickets as a **task graph**, not a list. Blocking edges decide what can start, so at any moment there is a **frontier** of tickets whose blockers have all landed, and every ticket on the frontier runs at once. That is the difference from working the tickets one by one. The graph's shape sets the pace, not the tickets' order on the tracker.
+Он читает tickets как **граф задач**, а не как список. Рёбра блокировки решают, что может стартовать, так что в любой момент есть **фронтир** tickets, у которых все блокеры уже легли, и каждый ticket на фронтире идёт одновременно. В этом отличие от работы с tickets по одному. Темп задаёт форма графа, а не порядок tickets на трекере.
 
-## When to reach for it
+## Когда брать
 
-You invoke this by typing `/implement-spec`, and the agent won't reach for it on its own.
+Вы вызываете это, набирая `/implement-spec`, и агент не возьмёт его сам.
 
-| Your situation | Reach for |
+| Ваша ситуация | Берите |
 | --- | --- |
-| A spec, split into tickets with blocking edges, that you want landed in one run | `/implement-spec` |
-| One ticket at a time, in your own [context window](https://www.aihero.dev/ai-coding-dictionary/context-window), [clearing](https://www.aihero.dev/ai-coding-dictionary/clearing) between tickets | [implement](https://aihero.dev/skills-implement) |
-| A spec that isn't split into tickets yet | [to-tickets](https://aihero.dev/skills-to-tickets) first |
-| A small piece of work with no real graph to it | [implement](https://aihero.dev/skills-implement) directly |
+| Spec, разбитый на tickets с рёбрами блокировки, который вы хотите положить одним прогоном | `/implement-spec` |
+| По одному ticket за раз, в своём [окне контекста](https://www.aihero.dev/ai-coding-dictionary/context-window), с [очисткой](https://www.aihero.dev/ai-coding-dictionary/clearing) между tickets | [implement](https://aihero.dev/skills-implement) |
+| Spec, ещё не разбитый на tickets | Сначала [to-tickets](https://aihero.dev/skills-to-tickets) |
+| Маленький кусок работы без настоящего графа | [implement](https://aihero.dev/skills-implement) напрямую |
 
-## Prerequisites
+## Что нужно заранее
 
-- **An issue tracker.** The skill reads the tickets from, and resolves them on, the tracker [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) configured. If none has been configured, it stops and tells you to run that first rather than guessing.
-- **Tickets with blocking edges**, as [to-tickets](https://aihero.dev/skills-to-tickets) writes them. Without edges the graph is flat and every ticket starts at once.
-- **A [harness](https://www.aihero.dev/ai-coding-dictionary/harness) that runs subagents in the background and gives each one a git worktree.** The skill exists to run tickets at the same time, so on a harness that runs subagents one at a time, it is only a slower `implement`.
+- **Трекер issues.** Skill читает tickets с трекера, который настроил [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills), и закрывает их там же. Если ни один не настроен, он останавливается и велит сначала запустить это, а не угадывает.
+- **Tickets с рёбрами блокировки**, как их пишет [to-tickets](https://aihero.dev/skills-to-tickets). Без рёбер граф плоский, и каждый ticket стартует сразу.
+- **[Harness](https://www.aihero.dev/ai-coding-dictionary/harness), который запускает субагентов в фоне и даёт каждому git worktree.** Skill существует, чтобы вести tickets одновременно, поэтому на harness, который запускает субагентов по одному, это только более медленный `implement`.
 
-## The integration branch
+## Интеграционная ветка
 
-Everything lands on one branch. Each implementer:
+Всё ложится на одну ветку. Каждый реализующий:
 
-1. confirms its worktree is based on the integration branch before it starts,
-2. builds its ticket with [tdd](https://aihero.dev/skills-tdd), red-green one slice at a time,
-3. merges the integration branch tip into its own branch before reporting done, so landing it is a fast-forward.
+1. подтверждает, что его worktree основан на интеграционной ветке, прежде чем стартовать,
+2. собирает свой ticket через [tdd](https://aihero.dev/skills-tdd), red-green по одному срезу за раз,
+3. сливает кончик интеграционной ветки в свою ветку до того, как сообщает готово, так что посадка это fast-forward.
 
-The tracker decides whether a pull request exists at all. If your tracker closes work through PRs, or you ask for one, the skill opens a draft PR after the first merge. At the end it rewrites the PR body, comments the code review's reports on the PR and marks it ready. Otherwise the run stops on the integration branch with every ticket resolved the way your tracker closes work, which works fully offline against a local markdown tracker.
+Трекер решает, существует ли pull request вообще. Если ваш трекер закрывает работу через PR, или вы просите один, skill открывает черновой PR после первого слияния. В конце он переписывает тело PR, комментирует на PR отчёты code review и помечает его готовым. Иначе прогон останавливается на интеграционной ветке, каждый ticket закрыт так, как ваш трекер закрывает работу, что полностью работает офлайн против локального markdown-трекера.
 
-Implementers talk to the orchestrator through [context pointers](https://www.aihero.dev/ai-coding-dictionary/context-pointer) (the spec, the ticket, shared exploration notes, earlier commits) rather than pasted summaries. This keeps each subagent's prompt small and leaves room in the orchestrator's window for the graph.
+Реализующие говорят с оркестратором через [указатели контекста](https://www.aihero.dev/ai-coding-dictionary/context-pointer) (spec, ticket, общие заметки исследования, более ранние коммиты), а не через вставленные резюме. Это держит промпт каждого субагента маленьким и оставляет место в окне оркестратора для графа.
 
-## Common questions
+## Частые вопросы
 
-**How is this different from running `/implement` on each ticket myself?**
+**Чем это отличается от того, чтобы самому запускать `/implement` на каждом ticket?**
 
-This is the question the skill exists to answer. Before it shipped, people kept building their own versions, and one user described the need: they wanted "subagents implement the tickets" instead of having "to individually create new session and tell them to implement a ticket one by one, when a spec may contain over 5 tickets." With `implement` you are the dispatcher: one [session](https://www.aihero.dev/ai-coding-dictionary/session) per ticket, clearing in between, and keeping track yourself of which tickets are unblocked. `implement-spec` hands that job to one orchestrating session. The price is that you no longer read each ticket's work as it lands; you review the integration branch at the end. To start a run, clear the context and type `/implement-spec` with a pointer to the spec (an issue number or a file path). For a small change with no real graph, skip it and use `implement` directly.
+Это вопрос, ради ответа на который skill существует. До его выхода люди продолжали строить свои версии, и один пользователь описал потребность: они хотели "subagents implement the tickets" вместо того, чтобы "to individually create new session and tell them to implement a ticket one by one, when a spec may contain over 5 tickets." С `implement` диспетчер это вы: одна [сессия](https://www.aihero.dev/ai-coding-dictionary/session) на ticket, очистка между ними, и вы сами следите, какие tickets разблокированы. `implement-spec` отдаёт эту работу одной оркестрирующей сессии. Цена в том, что вы больше не читаете работу каждого ticket, когда она ложится; вы ревьюите интеграционную ветку в конце. Чтобы начать прогон, очистите контекст и наберите `/implement-spec` с указателем на spec (номер issue или путь к файлу). Для маленького изменения без настоящего графа пропустите его и используйте `implement` напрямую.
 
-**Does it need GitHub? I want it to stop at the branch.**
+**Ему нужен GitHub? Я хочу, чтобы он остановился на ветке.**
 
-No, not any more. One user who liked the in-progress version had exactly this complaint: "it creates a PR at the end, which requires an online repository like GitHub. I wish it could do the same work offline and stop at the branch where all the work is merged." The run now ends on the integration branch. A PR opens only when the configured tracker closes work through PRs or you ask for one, so on a local markdown tracker the run ends with every ticket resolved and the work merged on the branch.
+Нет, уже нет. Один пользователь, которому нравилась версия in-progress, имел ровно эту претензию: "it creates a PR at the end, which requires an online repository like GitHub. I wish it could do the same work offline and stop at the branch where all the work is merged." Прогон теперь заканчивается на интеграционной ветке. PR открывается только когда настроенный трекер закрывает работу через PR или вы просите один, так что на локальном markdown-трекере прогон заканчивается с каждым ticket закрытым и работой, слитой на ветке.
 
-**Its review and fix loop ran for hours, or kept "fixing" tickets that hadn't been built yet.**
+**Его цикл ревью и исправлений шёл часами, или он продолжал "чинить" tickets, которые ещё не были собраны.**
 
-Both happen when `code-review` runs anywhere other than the one point the skill gives it. It compares the code against the whole spec, so it only makes sense once every ticket has landed. If it runs mid-run, every unbuilt ticket reads as a failure. The agent then builds that ticket, and that triggers another review. At the end, the skill runs `code-review` once and sends every finding to one fix subagent, but it doesn't yet say when to stop after that fix. One user reported a five-ticket feature where "the review and fix loop took roughly four hours". If you see a second broad review start, tell it to run focused checks for the fixed findings and stop. Expect that first review to find real problems. The run's output is a draft that the review completes, not something to ship on its own.
+Оба случая бывают, когда `code-review` запускается где угодно кроме одной точки, которую ему даёт skill. Он сравнивает код со всем spec, так что имеет смысл только когда все tickets уже легли. Если он запускается посреди прогона, каждый несобранный ticket читается как провал. Агент тогда собирает этот ticket, и это запускает ещё одно ревью. В конце skill запускает `code-review` один раз и отправляет каждую находку одному исправляющему субагенту, но ещё не говорит, когда остановиться после этого исправления. Один пользователь сообщил о фиче из пяти tickets, где "the review and fix loop took roughly four hours". Если видите, что начинается второе широкое ревью, велите ему прогнать точечные проверки для исправленных находок и остановиться. Ожидайте, что первое ревью найдёт настоящие проблемы. Вывод прогона это черновик, который ревью доводит, а не то, что можно поставить само по себе.
 
-**Does it drive tdd like implement does?**
+**Он ведёт tdd, как implement?**
 
-It does now, though it didn't at first. Users running the in-progress version noticed that "the implementer subagents don't inherit the /tdd directive", so red-green stopped as soon as they scaled up from one ticket to a whole spec. Each implementer now builds its ticket with `tdd`. There is still no step where you agree seams interactively, as there is in an `implement` session, so name the seams in the spec or the tickets if you want them pinned.
+Теперь да, хотя сначала не вёл. Пользователи, запускавшие версию in-progress, заметили, что "the implementer subagents don't inherit the /tdd directive", так что red-green останавливался, как только они масштабировались с одного ticket на весь spec. Каждый реализующий теперь собирает свой ticket через `tdd`. По-прежнему нет шага, где вы интерактивно согласуете seams, как в сессии `implement`, так что назовите seams в spec или в tickets, если хотите их закрепить.
 
-**Two implementers running in parallel collided on the same file, or picked different names for the same thing.**
+**Два реализующих, идущих параллельно, столкнулись на одном файле, или выбрали разные имена для одной и той же вещи.**
 
-Worktrees don't remove collisions; they postpone them to merge time. A blocking edge written from ticket text is a guess about which files each ticket will touch, and two tickets on "different parts of the codebase" still share a message catalogue, a config registry, or a type. Each implementer sees only its own ticket and the shared notes, never the other's work in progress, so one user's web and mobile tickets added the same string as `blockedSince` and `blockedOn`. When two frontier tickets touch one shared file, either add a blocking edge between them so they run one after the other, or have the exploration notes fix the exact names each ticket adds.
+Worktree не убирают столкновения; они откладывают их до момента слияния. Ребро блокировки, написанное из текста ticket, это догадка о том, какие файлы затронет каждый ticket, и два tickets на "разных частях кодовой базы" всё равно делят каталог сообщений, реестр конфигурации или тип. Каждый реализующий видит только свой ticket и общие заметки, никогда чужую работу в процессе, так что tickets веба и мобильного одного пользователя добавили одну и ту же строку как `blockedSince` и `blockedOn`. Когда два tickets фронтира трогают один общий файл, либо добавьте между ними ребро блокировки, чтобы они шли один за другим, либо пусть заметки исследования зафиксируют точные имена, которые добавляет каждый ticket.
 
-**Blocked tickets never start, even after their blocker has merged.**
+**Заблокированные tickets так и не стартуют, даже после того, как их блокер слился.**
 
-This is a known problem on GitHub. The tracker's blocked-by count only drops when a blocker *closes*, and tickets typically close when the PR merges, which is the end of the run. The tracker is the right source for the starting graph but a stale one mid-run. Tell the orchestrator to track which tickets have merged into the integration branch itself and compute the frontier from that.
+Это известная проблема на GitHub. Счётчик blocked-by на трекере падает только когда блокер *закрывается*, а tickets обычно закрываются, когда сливается PR, то есть в конце прогона. Трекер правильный источник для стартового графа, но устаревший посреди прогона. Велите оркестратору самому отслеживать, какие tickets слились в интеграционную ветку, и считать фронтир из этого.
 
-**Does this replace Sandcastle or an AFK script?**
+**Заменяет ли это Sandcastle или AFK-скрипт?**
 
-No. People ask because the skills now reach into implementation: "is Sandcastle still relevant? Your skills now seem to be able to handle implementation as well." `implement-spec` puts an agent in charge of orchestration inside one harness session, which needs no infrastructure and lets you watch and steer. For work that is truly [AFK](https://www.aihero.dev/ai-coding-dictionary/afk), a deterministic loop ([Sandcastle](https://github.com/mattpocock/sandcastle), a shell script, a CI job) is faster, cheaper, and more reliable, because no agent makes the orchestration decisions.
+Нет. Люди спрашивают, потому что skill теперь дотягиваются до реализации: "is Sandcastle still relevant? Your skills now seem to be able to handle implementation as well." `implement-spec` ставит агента во главе оркестрации внутри одной сессии harness, которой не нужна инфраструктура и которая позволяет смотреть и вести. Для работы, которая по-настоящему [AFK](https://www.aihero.dev/ai-coding-dictionary/afk), детерминированный цикл ([Sandcastle](https://github.com/mattpocock/sandcastle), shell-скрипт, CI job) быстрее, дешевле и надёжнее, потому что решения оркестрации не принимает агент.
 
-**A ticket's key test was skipped inside its worktree, and it reported green.**
+**Ключевой тест ticket пропустили внутри его worktree, и он сообщил зелёный.**
 
-A worktree holds only what git tracks. Tests that read gitignored fixtures, local databases, or credentials can silently skip there. For a ticket whose verification depends on untracked material, tell the orchestrator to run it in the main checkout instead.
+Worktree держит только то, что git отслеживает. Тесты, которые читают gitignored фикстуры, локальные базы или учётные данные, могут там молча пропускаться. Для ticket, чья проверка зависит от неотслеживаемого материала, велите оркестратору прогнать его в основном checkout.
 
-## It's working if
+## Работает, если
 
-- Several implementers are running at once whenever the graph allows, not one after another.
-- A ticket starts as soon as its last blocker lands on the integration branch, not when the whole run ends.
-- Every ticket's trace shows `tdd` running, with a failing test before the code.
-- Merges into the integration branch are fast-forwards, not conflict resolutions.
-- The run ends on one branch with every ticket resolved, and a PR only if your tracker wanted one.
+- Несколько реализующих идут одновременно всякий раз, когда граф это позволяет, а не один за другим.
+- Ticket стартует, как только его последний блокер лёг на интеграционную ветку, а не когда весь прогон заканчивается.
+- Трассировка каждого ticket показывает, что шёл `tdd`, с падающим тестом до кода.
+- Слияния в интеграционную ветку это fast-forward, а не разрешение конфликтов.
+- Прогон заканчивается на одной ветке, каждый ticket закрыт, и PR только если ваш трекер его хотел.
 
-## Where it fits
+## Где стоит
 
-`implement-spec` is the build step of the main chain, as the parallel alternative to running [implement](https://aihero.dev/skills-implement) once per ticket:
+`implement-spec` это шаг сборки основной цепочки, как параллельная альтернатива запуску [implement](https://aihero.dev/skills-implement) один раз на ticket:
 
 ```txt
 grill-with-docs → to-spec → to-tickets → implement-spec → retro
 ```
 
-Its neighbours are [to-tickets](https://aihero.dev/skills-to-tickets), which declares the blocking edges it reads as a task graph, and [code-review](https://aihero.dev/skills-code-review), which it runs over the integration branch before closing out. [ask-matt](https://aihero.dev/skills-ask-matt) is the router over the whole set when you are not sure which flow you are in.
+Его соседи [to-tickets](https://aihero.dev/skills-to-tickets), который объявляет рёбра блокировки, которые он читает как граф задач, и [code-review](https://aihero.dev/skills-code-review), который он прогоняет по интеграционной ветке перед закрытием. [ask-matt](https://aihero.dev/skills-ask-matt) это маршрутизатор по всему набору, когда вы не уверены, в каком потоке находитесь.

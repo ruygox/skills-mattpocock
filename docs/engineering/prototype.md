@@ -1,67 +1,67 @@
-## What it does
+## Что делает
 
-`prototype` writes **throwaway code that answers a question**: does this state model feel right, or what should this screen look like. The question comes first and decides what you build. A prototype that answers the wrong question is wasted, however good it looks.
+`prototype` пишет **одноразовый код, который отвечает на вопрос**: ощущается ли эта модель состояния верной, или как должен выглядеть этот экран. Вопрос идёт первым и решает, что вы строите. Prototype, который отвечает не на тот вопрос, потрачен впустую, каким бы хорошим он ни выглядел.
 
-Throwaway is a constraint on how the code is *written*, not a promise to destroy it. No tests, no error handling beyond what makes it run, no abstractions, no persistence, because none of that helps you learn the one thing you're trying to learn. Two things survive. The answer goes into the real code, and the prototype goes onto a branch out of main as evidence for the answer.
+Одноразовость это ограничение на то, как код *пишут*, а не обещание его уничтожить. Без тестов, без обработки ошибок сверх того, что нужно, чтобы он запустился, без абстракций, без persistence, потому что ничего из этого не помогает узнать ту одну вещь, которую вы пытаетесь узнать. Выживают две вещи. Ответ идёт в настоящий код, а prototype уходит на ветку вне main как доказательство ответа.
 
-## When to reach for it
+## Когда брать
 
-Type `/prototype`, or the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) reaches for it automatically when a task fits.
+Наберите `/prototype`, или [агент](https://www.aihero.dev/ai-coding-dictionary/agent) берёт его сам, когда задача подходит.
 
-Reach for it the moment you hit a question you can't settle by talking: a state machine whose edge cases you can't hold in your head, a screen you can't picture until you see three versions side by side. [Grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) sessions grow long on these questions. The agent rephrases, you guess, and the scope grows. Stop grilling, build the throwaway version, look at it, then answer in one line. If instead something already built is misbehaving and you want to know why, use [diagnosing-bugs](https://aihero.dev/skills-diagnosing-bugs); prototyping explores what to build, not why the built thing is broken.
+Берите в тот момент, когда упираетесь в вопрос, который нельзя закрыть разговором: автомат состояний, чьи крайние случаи вы не удержите в голове, экран, который вы не можете представить, пока не увидите три версии рядом. Сессии [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) на таких вопросах растягиваются. Агент перефразирует, вы угадываете, и scope растёт. Остановите grilling, постройте одноразовую версию, посмотрите на неё, затем ответьте одной строкой. Если же уже построенное ведёт себя неправильно и вы хотите понять почему, используйте [diagnosing-bugs](https://aihero.dev/skills-diagnosing-bugs); prototyping исследует, что строить, а не почему построенное сломано.
 
-You will also arrive here without choosing to. [wayfinder](https://aihero.dev/skills-wayfinder) files `prototype` decision [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket) on its map, and you work one with this skill.
+Вы также попадёте сюда, не выбирая это. [wayfinder](https://aihero.dev/skills-wayfinder) ставит на свою карту decision [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket) типа `prototype`, и один из них вы ведёте этим skill.
 
-## Two branches
+## Две ветки
 
-The question picks the branch, and the branches produce different artifacts:
+Вопрос выбирает ветку, и ветки дают разные артефакты:
 
-- **"Does this logic / state model feel right?"**: a **single shareable HTML file**. One self-contained page, no build and no server, that someone opens by double-clicking. It carries a labelled state panel that re-renders after every click, free-play buttons for poking at the model in any order, and tabbed **guided walkthroughs** (one scenario per tab, each with the ordered buttons to press underneath it). Everything is labelled in domain language, so you can hand it to a designer, a PM or a domain expert and let them try the model themselves. The logic behind the page is a small pure module (a reducer, a machine, a set of functions) with no DOM code in it, so you can move the validated version straight into the real code.
-- **"What should this look like?"**: several **radically different** UI variations on one route, switchable from a floating bottom bar and a `?variant=` URL param. Variants must disagree about structure, not colour; three card grids with small tweaks answer nothing. They render inside a real page wherever possible, against real data and real density, because a variant judged on an empty page always looks fine.
+- **«Ощущается ли эта логика / модель состояния верной?»**: **один HTML-файл, которым можно поделиться**. Одна самодостаточная страница, без сборки и без сервера, которую открывают двойным кликом. На ней размеченная панель состояния, которая перерисовывается после каждого клика, кнопки свободной игры, чтобы тыкать в модель в любом порядке, и вкладки **guided walkthroughs** (один сценарий на вкладку, под каждым упорядоченные кнопки, которые нужно нажать). Всё размечено языком предметной области, поэтому файл можно отдать дизайнеру, PM или эксперту по домену и дать им самим попробовать модель. Логика за страницей это маленький чистый модуль (reducer, автомат, набор функций) без DOM-кода внутри, поэтому проверенную версию можно сразу перенести в настоящий код.
+- **«Как это должно выглядеть?»**: несколько **радикально разных** вариантов UI на одном маршруте, переключаемых с плавающей нижней панели и параметра URL `?variant=`. Варианты должны расходиться по структуре, а не по цвету; три сетки карточек с мелкими правками ничего не отвечают. Они рендерятся внутри настоящей страницы, где это возможно, на настоящих данных и настоящей плотности, потому что вариант, оценённый на пустой странице, всегда выглядит нормально.
 
-Both keep state in memory, start with no setup, and show you the full state after every step. The moment you find yourself hardening one (adding a test, wiring the real database, generalising for a case you might want later), you have stopped prototyping.
+Оба держат состояние в памяти, стартуют без настройки и показывают вам полное состояние после каждого шага. В тот момент, когда вы начинаете закалять один из них (добавляете тест, подключаете настоящую базу, обобщаете под случай, который может понадобиться потом), вы перестали делать prototype.
 
-## The prototype is a primary source
+## Prototype это первичный источник
 
-A finished prototype leaves two things, and they go to different places.
+Завершённый prototype оставляет две вещи, и они идут в разные места.
 
-You record the **answer** (the verdict plus the question it settled) somewhere permanent: a commit message, an ADR, the implementation issue. Main keeps the answer, in the real code.
+Вы записываете **ответ** (вердикт плюс вопрос, который он закрыл) куда-то насовсем: сообщение коммита, ADR, implementation issue. Main хранит ответ, в настоящем коде.
 
-The **prototype** is the runnable evidence the answer came from, and you do not delete it. It doesn't belong in main either, because nobody maintains it and it goes stale fast. So you commit it to a throwaway `prototype/<name>` branch out of main, never merge it, and leave a [context pointer](https://www.aihero.dev/ai-coding-dictionary/context-pointer) to that branch on the implementation issue. Main stays clean, and whoever picks the work up next can find and re-run the prototype.
+**Prototype** это исполняемое доказательство, из которого пришёл ответ, и вы его не удаляете. В main ему тоже не место, потому что его никто не сопровождает и он быстро устаревает. Поэтому вы коммитите его в одноразовую ветку `prototype/<name>` вне main, никогда не мержите её и оставляете [context pointer](https://www.aihero.dev/ai-coding-dictionary/context-pointer) на эту ветку в implementation issue. Main остаётся чистым, а тот, кто возьмёт работу следующим, сможет найти prototype и запустить его снова.
 
-## Common questions
+## Частые вопросы
 
-**Wait, isn't the prototype supposed to be deleted?**
-Not any more. It used to be: build it, keep the answer, bin the code. The strongest objection to that was not about speed. It was *who picks up the work next [session](https://www.aihero.dev/ai-coding-dictionary/session), and what do they have to work from?* A prose summary of a prototype loses the thing that made it convincing. So the skill now treats the prototype as a [primary source](https://www.aihero.dev/ai-coding-dictionary/primary-source). It lands on a `prototype/<name>` branch out of main and the implementation issue points at it. What changed is where the code lives, not the discipline; it still never merges into main.
+**Подождите, разве prototype не должен удаляться?**
+Больше нет. Раньше так и было: построить, оставить ответ, выбросить код. Самое сильное возражение против этого было не про скорость. Оно было про то, *кто возьмёт работу в следующей [сессии](https://www.aihero.dev/ai-coding-dictionary/session) и от чего они будут отталкиваться?* Прозаическое резюме prototype теряет то, что делало его убедительным. Поэтому skill теперь считает prototype [primary source](https://www.aihero.dev/ai-coding-dictionary/primary-source). Он ложится на ветку `prototype/<name>` вне main, и implementation issue на неё указывает. Изменилось то, где живёт код, а не дисциплина; он по-прежнему никогда не мержится в main.
 
-**It used to build a terminal app. Where did that go?**
-The logic branch now emits a single shareable HTML file instead. A terminal app can only be driven by someone with the repo cloned and a runtime installed, which rules out the people whose opinion the prototype needs: the designer, the PM, the domain expert who knows what the state model is supposed to mean. One self-contained file that opens by double-click and still works after being emailed can be driven by anyone. The pure logic module underneath is unchanged, and is still the part you move into the real code.
+**Раньше он строил терминальное приложение. Куда оно делось?**
+Ветка логики теперь выпускает один HTML-файл, которым можно поделиться. Терминальным приложением может управлять только тот, у кого склонирован репозиторий и установлен runtime, и это отсекает людей, чьё мнение prototype как раз нужен: дизайнера, PM, эксперта по домену, который знает, что модель состояния должна значить. Один самодостаточный файл, который открывается двойным кликом и всё ещё работает после отправки по почте, может запустить кто угодно. Чистый модуль логики под ним не изменился и по-прежнему та часть, которую вы переносите в настоящий код.
 
-**An agent told me to `/prototype` when I should have been implementing.**
-This is a known naming problem. An agent that does not know the flow reads `prototype`, a generic and appealing word, as "the obvious next step" once tickets exist. So agents recommend it by name even where the design was settled in conversation. If you already know what to build, the next step is `/implement`, per ticket. Reach for a prototype only when a specific design question is unresolved and talking won't resolve it.
+**Агент сказал мне `/prototype`, когда я должен был реализовывать.**
+Это известная проблема имени. Агент, который не знает поток, читает `prototype`, общее и привлекательное слово, как «очевидный следующий шаг», как только tickets уже есть. Поэтому агенты рекомендуют его по имени даже там, где дизайн уже закрыт в разговоре. Если вы уже знаете, что строить, следующий шаг это `/implement`, по ticket. Берите prototype только когда конкретный вопрос дизайна не закрыт, и разговором его не закрыть.
 
-**Should I prototype the whole application before building any of its production features (say, to demo it to prospects)?**
-That is a different artifact that happens to share this skill's name. A prototype here is scoped to one question, and "what is the whole app?" isn't one. A full-app prototype has no natural stopping point, so it drifts into being the production app: the cleanup pass never happens, and code written under prototype rules (no tests, no error handling) ends up in front of users. If you need a sales demo, build it as a demo on purpose and be explicit that none of it is production. If you need to settle a design question, cut it down to that question.
+**Стоит ли делать prototype всего приложения до того, как строить любые production-фичи (скажем, чтобы показать его потенциальным клиентам)?**
+Это другой артефакт, который просто делит имя с этим skill. Prototype здесь ограничен одним вопросом, а «что такое всё приложение?» таким вопросом не является. У prototype всего приложения нет естественной точки остановки, поэтому он сползает в production-приложение: проход очистки так и не случается, и код, написанный по правилам prototype (без тестов, без обработки ошибок), оказывается перед пользователями. Если нужна продающая демо, стройте её как демо сознательно и явно скажите, что ничего из этого не production. Если нужно закрыть вопрос дизайна, урежьте работу до этого вопроса.
 
-**How do I run it in its own session?**
-A prototype lives in its own directory and generates a lot of [context](https://www.aihero.dev/ai-coding-dictionary/context) you don't want in the thread that asked the question, so run it somewhere else and bring back only the answer. Use [handoff](https://aihero.dev/skills-handoff) to move the work into that session and to bring the answer back.
+**Как запустить его в своей сессии?**
+Prototype живёт в своём каталоге и порождает много [context](https://www.aihero.dev/ai-coding-dictionary/context), который вам не нужен в треде, задавшем вопрос, поэтому запускайте его в другом месте и приносите обратно только ответ. Используйте [handoff](https://aihero.dev/skills-handoff), чтобы перенести работу в ту сессию и принести ответ обратно.
 
-**Isn't this the fastest possible way to burn tokens?**
-It can be, if you prototype questions you could have answered by talking, or let one prototype sprawl across a whole feature. The comparison that matters isn't tokens against zero; it's [tokens](https://www.aihero.dev/ai-coding-dictionary/token) against building the wrong state model and finding out after it has production callers. Keep the question narrow and the run short, and the spend stays proportionate.
+**Разве это не самый быстрый способ сжечь токены?**
+Может быть, если вы прототипируете вопросы, которые можно было закрыть разговором, или даёте одному prototype расползтись на всю фичу. Сравнение, которое важно, это не токены против нуля; это [токены](https://www.aihero.dev/ai-coding-dictionary/token) против постройки неверной модели состояния и обнаружения этого после того, как у неё появились production-вызовы. Держите вопрос узким, а прогон коротким, и расход останется соразмерным.
 
-## It's working if
+## Работает, если
 
-- You can say in one sentence what question the prototype exists to answer, and it's written at the top of the demo, not just in your head.
-- Someone who doesn't read code can drive the logic demo. They open the file, press the buttons in a walkthrough tab, and describe what they see in their own words.
-- Someone says "wait, that shouldn't be possible" or "huh, I assumed X". That's a bug in the *idea*, which is what the prototype is for.
-- The UI variants disagree about layout and information hierarchy, not just colour and copy, and the feedback you get is "the header from B with the sidebar from C".
-- It is answered in one sitting. If you're still building it a day later, the question was too big; split it.
-- When it's over, main contains the decision and none of the prototype, and the implementation issue points at the branch that still holds it.
+- Вы можете одним предложением сказать, на какой вопрос существует prototype, и это записано вверху демо, а не только у вас в голове.
+- Человек, который не читает код, может вести демо логики. Он открывает файл, нажимает кнопки во вкладке walkthrough и описывает то, что видит, своими словами.
+- Кто-то говорит «подождите, так быть не должно» или «хм, я предполагал X». Это баг в *идее*, ради чего prototype и нужен.
+- Варианты UI расходятся по вёрстке и иерархии информации, а не только по цвету и тексту, и фидбек, который вы получаете, звучит как «шапка из B с сайдбаром из C».
+- Он закрывается за одну посадку. Если вы всё ещё строите его на следующий день, вопрос был слишком большим; разделите его.
+- Когда всё закончено, main содержит решение и ничего из prototype, а implementation issue указывает на ветку, которая его всё ещё держит.
 
-## Where it fits
+## Где стоит
 
-`prototype` is a **reach-for-it-anytime standalone**: you use it to settle one design question, then go back to your work. Another skill also runs it.
+`prototype` это **самостоятельный skill, который можно взять в любой момент**: вы используете его, чтобы закрыть один вопрос дизайна, затем возвращаетесь к своей работе. Его запускает и другой skill.
 
-The skill that runs it most is [wayfinder](https://aihero.dev/skills-wayfinder). A wayfinder map is made of **decision tickets**, and `prototype` is one of the four types a ticket can be: the one used when the blocking question is "how should this look" or "how should it behave", which no amount of discussion resolves. When a discussion is vague, wayfinder makes something concrete to react to, and this skill builds that thing. The answer resolves a prototype ticket, and the map links to the prototype as an asset.
+Чаще всего его запускает [wayfinder](https://aihero.dev/skills-wayfinder). Карта wayfinder состоит из **decision tickets**, и `prototype` один из четырёх типов, которыми ticket может быть: тот, который используют, когда блокирующий вопрос это «как это должно выглядеть» или «как это должно себя вести», и никакое обсуждение этого не закрывает. Когда обсуждение расплывчато, wayfinder делает что-то конкретное, на что можно реагировать, и этот skill строит эту вещь. Ответ закрывает prototype ticket, и карта ссылается на prototype как на актив.
 
-The other neighbours are upstream and downstream of that. [grill-me](https://aihero.dev/skills-grill-me) and [grill-with-docs](https://aihero.dev/skills-grill-with-docs) answer grillable questions; the ungrillable ones come here instead, and the one-line answer goes back into the interview. Downstream, a validated state model or UI direction becomes settled input for [to-spec](https://aihero.dev/skills-to-spec), which can inline the decision-rich snippet the prototype produced rather than describing it in prose. For anything else, [ask-matt](https://aihero.dev/skills-ask-matt) routes you over the whole set.
+Остальные соседи стоят выше и ниже этого. [grill-me](https://aihero.dev/skills-grill-me) и [grill-with-docs](https://aihero.dev/skills-grill-with-docs) отвечают на вопросы, которые можно пройти grilling; те, которые нельзя, приходят сюда, и однострочный ответ возвращается в интервью. Ниже проверенная модель состояния или направление UI становится решённым входом для [to-spec](https://aihero.dev/skills-to-spec), который может вставить насыщенный решениями фрагмент, который произвёл prototype, вместо того чтобы описывать его прозой. Для всего остального [ask-matt](https://aihero.dev/skills-ask-matt) проводит вас по всему набору.

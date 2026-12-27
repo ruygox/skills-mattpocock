@@ -1,91 +1,91 @@
-## What it does
+## Что делает
 
-`ask-matt` is the router over the skills in this repo. You describe the situation you are in (an idea you cannot start, a pile of incoming bug reports, a [session](https://www.aihero.dev/ai-coding-dictionary/session) that has run long), and it names the skill or the sequence of skills that fits, plus where the human decisions in that sequence sit.
+`ask-matt` это маршрутизатор по skill в этом репозитории. Вы описываете ситуацию, в которой находитесь (идея, с которой не можете начать, пачка входящих баг-репортов, [сессия](https://www.aihero.dev/ai-coding-dictionary/session), которая затянулась), и он называет skill или последовательность skill, которые подходят, плюс где в этой последовательности стоят решения человека.
 
-It recommends and stops. It does not grill, write a [spec](https://www.aihero.dev/ai-coding-dictionary/spec), open a file or fire the skill it just named; what you get back is the next thing to type, and you type it. It is also a hand-written map of the skills in this repo rather than a scan of what you have installed, so it will not route you over your own skills or another author's.
+Он рекомендует и останавливается. Он не проводит grilling, не пишет [spec](https://www.aihero.dev/ai-coding-dictionary/spec), не открывает файл и не запускает skill, который только что назвал; вы получаете следующее, что нужно набрать, и набираете это сами. Это также вручную написанная карта skill в этом репозитории, а не сканирование того, что у вас установлено, поэтому он не будет маршрутизировать вас по вашим собственным skill или skill другого автора.
 
-## When to reach for it
+## Когда брать
 
-You invoke this by typing `/ask-matt`; the agent won't reach for it on its own.
+Вы вызываете это, набирая `/ask-matt`; агент не возьмёт его сам.
 
-| Your situation | What the router gives back |
+| Ваша ситуация | Что возвращает маршрутизатор |
 | --- | --- |
-| An idea, and no idea where to start | The head of the main flow, and whether the build is small enough to skip the spec |
-| Bugs and requests arriving from other people | The [triage](https://aihero.dev/skills-triage) on-ramp, and why [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket) you generated yourself don't belong on it |
-| Two skills that look interchangeable | The line between them, and it is usually one concrete test rather than a matter of taste. [grill-me](https://aihero.dev/skills-grill-me) or [grill-with-docs](https://aihero.dev/skills-grill-with-docs) turns on whether you are in a working directory; [grill-with-docs](https://aihero.dev/skills-grill-with-docs) or [wayfinder](https://aihero.dev/skills-wayfinder) turns on whether the effort fits one session |
-| A long session and a decision about the [context](https://www.aihero.dev/ai-coding-dictionary/context) | The ordered tree over the five options at a phase boundary |
-| A skill you have already picked | Nothing useful. Invoke that skill directly. |
+| Идея, и нет понимания, с чего начать | Голова основного потока, и достаточно ли мала сборка, чтобы пропустить spec |
+| Баги и запросы, которые приходят от других людей | Въезд [triage](https://aihero.dev/skills-triage), и почему [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket), которые вы сгенерировали сами, туда не относятся |
+| Два skill, которые выглядят взаимозаменяемыми | Граница между ними, и обычно это один конкретный тест, а не вопрос вкуса. [grill-me](https://aihero.dev/skills-grill-me) или [grill-with-docs](https://aihero.dev/skills-grill-with-docs) зависит от того, находитесь ли вы в рабочей директории; [grill-with-docs](https://aihero.dev/skills-grill-with-docs) или [wayfinder](https://aihero.dev/skills-wayfinder) зависит от того, укладывается ли работа в одну сессию |
+| Длинная сессия и решение про [контекст](https://www.aihero.dev/ai-coding-dictionary/context) | Упорядоченное дерево по пяти вариантам на границе фазы |
+| Skill, который вы уже выбрали | Ничего полезного. Вызовите этот skill напрямую. |
 
-## Prerequisites
+## Что нужно заранее
 
-The router names skills; it does not install them. Everything it points at has to be installed for the recommendation to be actionable, and it only knows the promoted skills in this repo.
+Маршрутизатор называет skill; он их не устанавливает. Всё, на что он указывает, должно быть установлено, чтобы рекомендация была исполнимой, и он знает только продвинутые skill в этом репозитории.
 
-The tracker-dependent routes (triage, `to-spec`, `to-tickets`, `implement`) assume [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) has already configured an issue tracker in the repo. The router recommends them even before that has happened.
+Маршруты, зависящие от трекера (triage, `to-spec`, `to-tickets`, `implement`), предполагают, что [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) уже настроил трекер issues в репозитории. Маршрутизатор рекомендует их даже до того, как это произошло.
 
-## Flows, not skills
+## Потоки, а не skill
 
-The skill's leading word is **flow**, a path *through* the skills rather than a single skill. When you name your situation, the router places you at a step on a flow. That is a different answer from "here is the skill that matches your keywords". There are five kinds of route, and the skill itself describes them in full:
+Ведущее слово skill: **поток**, путь *через* skill, а не один skill. Когда вы называете свою ситуацию, маршрутизатор ставит вас на шаг потока. Это другой ответ, чем "вот skill, который совпадает с вашими ключевыми словами". Есть пять видов маршрутов, и сам skill описывает их полностью:
 
-- **The main flow**, idea to ship. Grill, spec, tickets, implement (one ticket at a time, or the whole task graph in parallel with [implement-spec](https://aihero.dev/skills-implement-spec)), review, then [retro](https://aihero.dev/skills-retro), which feeds what the build taught back into the agent's environment. It has two branches. One is a prototype detour, for when a question needs runnable code to settle it. The other is the spec-and-tickets split, which is only worth its cost when the build spans more than one session.
-- **On-ramps**, for a situation that generates work and then merges onto the main flow: incoming bug reports, something broken, or an effort too foggy and too large to hold in one session.
-- **Codebase health**, upkeep rather than feature work. [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) surveys the code for deepening opportunities, and each one it finds re-enters the main flow as an idea.
-- **Standalones**, which sit off every flow and which you use on their own: the prototype, the questionnaire, the research run.
-- **A vocabulary layer underneath**, the two references the other skills pull in when the words rather than the process are the problem.
+- **Основной поток**, от идеи до поставки. Grill, spec, tickets, implement (по одному ticket за раз, или весь граф задач параллельно через [implement-spec](https://aihero.dev/skills-implement-spec)), review, затем [retro](https://aihero.dev/skills-retro), который возвращает то, чему научила сборка, в окружение агента. У него две ветки. Одна это объезд через прототип, когда вопрос нужно закрыть запускаемым кодом. Другая это разделение spec-and-tickets, которое стоит своей цены только когда сборка занимает больше одной сессии.
+- **Въезды**, для ситуации, которая порождает работу и затем сливается на основной поток: входящие баг-репорты, что-то сломано, или работа слишком туманная и слишком большая, чтобы удержать её в одной сессии.
+- **Здоровье кодовой базы**, уход, а не работа над фичами. [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) обозревает код на возможности углубления, и каждая найденная возможность снова входит в основной поток как идея.
+- **Самостоятельные**, которые стоят вне всех потоков и которые вы используете сами по себе: прототип, анкета, исследовательский прогон.
+- **Слой словаря внизу**, два справочника, которые другие skill подтягивают, когда проблема в словах, а не в процессе.
 
-## The phase boundary
+## Граница фазы
 
-The skill's other key idea is the **phase boundary**. A phase is a chunk of work inside a session (the [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling), the implementation, the QA), and the boundary between two of them is the only place the question "what do I do with this context?" belongs. Mid-phase there is nothing to decide: continue, or split what is left into [subagents](https://www.aihero.dev/ai-coding-dictionary/subagent).
+Другая ключевая идея skill: **граница фазы**. Фаза это кусок работы внутри сессии ([grilling](https://www.aihero.dev/ai-coding-dictionary/grilling), реализация, QA), и граница между двумя из них единственное место, где уместен вопрос "что делать с этим контекстом?". Посреди фазы решать нечего: продолжать, или разбить оставшееся на [субагентов](https://www.aihero.dev/ai-coding-dictionary/subagent).
 
-| Option | Take it when |
+| Вариант | Берите его, когда |
 | --- | --- |
-| **Continue** | The next phase wants this one verbatim, or you have [smart zone](https://www.aihero.dev/ai-coding-dictionary/smart-zone) left. It is the only move that keeps the session as a [primary source](https://www.aihero.dev/ai-coding-dictionary/primary-source), so rule it out first |
-| **`/clear`** | Everything behind you is disposable. The cheapest option, and you cannot undo it if you were wrong |
-| **[handoff](https://aihero.dev/skills-handoff)** | Something has to travel: a new [harness](https://www.aihero.dev/ai-coding-dictionary/harness), a new directory, a colleague, a side task forked mid-phase |
-| **Subagent** | The task is scoped tightly enough to run with you [away from the keyboard](https://www.aihero.dev/ai-coding-dictionary/afk) |
-| **`/compact`** | None of the above. It is the default, and the tree often ends here |
+| **Продолжить** | Следующей фазе нужна эта дословно, или у вас ещё осталась [smart zone](https://www.aihero.dev/ai-coding-dictionary/smart-zone). Это единственный ход, который сохраняет сессию как [первичный источник](https://www.aihero.dev/ai-coding-dictionary/primary-source), поэтому сначала исключите его |
+| **`/clear`** | Всё позади можно отбросить. Самый дешёвый вариант, и его нельзя отменить, если вы ошиблись |
+| **[handoff](https://aihero.dev/skills-handoff)** | Что-то должно переехать: новый [harness](https://www.aihero.dev/ai-coding-dictionary/harness), новая директория, коллега, побочная задача, отделённая посреди фазы |
+| **Субагент** | Задача достаточно узко ограничена, чтобы идти, пока вы [не у клавиатуры](https://www.aihero.dev/ai-coding-dictionary/afk) |
+| **`/compact`** | Ничего из перечисленного выше. Это вариант по умолчанию, и дерево часто заканчивается здесь |
 
-People often get two of these wrong, which is why the router gives the order and not only the list. `/handoff` looks like the general way to move between context windows, but it is not. All it gives you is portability. `/compact` is the last option in the tree, not the first, because each of the four options above it is cheaper or more precise.
+Люди часто ошибаются в двух из этих вариантов, поэтому маршрутизатор даёт порядок, а не только список. `/handoff` выглядит как общий способ переходить между окнами контекста, но это не так. Он даёт только переносимость. `/compact` последний вариант в дереве, а не первый, потому что каждый из четырёх вариантов над ним дешевле или точнее.
 
-## Common questions
+## Частые вопросы
 
-**Isn't there just a list of the skills in the right order?**
+**Разве нет просто списка skill в правильном порядке?**
 
-People keep asking for one in the README. This skill is that list. A static table would say `wayfinder → to-spec → to-tickets → implement → code-review → retro` and be wrong for most situations. The important parts are the branches: is there a codebase, does the build span sessions, can talking settle this question. The cost is that the router is maintained by hand, so it lags behind the repo. `/grilling` shipped long before the router named it.
+Люди продолжают просить такой список в README. Этот skill и есть этот список. Статическая таблица сказала бы `wayfinder → to-spec → to-tickets → implement → code-review → retro` и была бы неверна для большинства ситуаций. Важны ветки: есть ли кодовая база, занимает ли сборка несколько сессий, можно ли закрыть этот вопрос разговором. Цена в том, что маршрутизатор поддерживается вручную, поэтому он отстаёт от репозитория. `/grilling` вышел задолго до того, как маршрутизатор его назвал.
 
-**It told me half the skills aren't installed.**
+**Он сказал мне, что половина skill не установлена.**
 
-This is a known bug, and it is not fixed. Most of the skills the router routes you through set `disable-model-invocation: true`, which means the harness leaves them out of the skill list it injects into the agent's context. The agent reads that list as exhaustive and reports them missing. In one reported session, it declared the whole spec-and-tickets flow absent and rerouted to bare `/grilling` and `/tdd`. Sixteen of the plugin's twenty-seven skills carry the flag, so this is the common case rather than an edge. They are installed. Type the slash command anyway, or check `.claude-plugin/plugin.json`, which is the authority on what is present.
+Это известный баг, и он не исправлен. Большинство skill, через которые маршрутизатор вас ведёт, ставят `disable-model-invocation: true`, а это значит, что harness не включает их в список skill, который он вставляет в контекст агента. Агент читает этот список как исчерпывающий и сообщает, что их нет. В одной сообщённой сессии он объявил весь поток spec-and-tickets отсутствующим и перенаправил на голые `/grilling` и `/tdd`. Шестнадцать из двадцати семи skill плагина несут этот флаг, так что это обычный случай, а не крайний. Они установлены. Всё равно наберите slash-команду, или проверьте `.claude-plugin/plugin.json`, который является авторитетом о том, что присутствует.
 
-**It described a skill's behaviour, and the skill doesn't do that.**
+**Он описал поведение skill, а skill так не делает.**
 
-This is also a real bug, and also not fixed. The router answers from its own one-line summary of each skill rather than from the skill. One detailed report tracked three instances in a single session, including a recommendation to skip [to-spec](https://aihero.dev/skills-to-spec) based only on the summary "turn the thread into a spec". The router never opened `to-spec/SKILL.md`. In every case it verified only after the user pushed back, and never on its own initiative. Skipping `to-spec` there cost a real seam check, and the tickets that came out undercounted the work. When the router states something about another skill that you will act on, ask it to open that `SKILL.md` first. The same applies to questions the map does not cover at all, such as whether to use [plan mode](https://www.aihero.dev/ai-coding-dictionary/agent-mode): that answer is the [model](https://www.aihero.dev/ai-coding-dictionary/model)'s inference, not something written down here.
+Это тоже реальный баг, и тоже не исправлен. Маршрутизатор отвечает по собственному однострочному резюме каждого skill, а не по самому skill. Один подробный отчёт отследил три случая в одной сессии, включая рекомендацию пропустить [to-spec](https://aihero.dev/skills-to-spec) только на основе резюме "превратить тред в spec". Маршрутизатор так и не открыл `to-spec/SKILL.md`. В каждом случае он проверял только после того, как пользователь возразил, и никогда по собственной инициативе. Пропуск `to-spec` там стоил реальной проверки seam, и tickets, которые из этого вышли, недооценили работу. Когда маршрутизатор утверждает что-то о другом skill, на что вы будете опираться, попросите его сначала открыть этот `SKILL.md`. То же относится к вопросам, которые карта вообще не покрывает, например стоит ли использовать [plan mode](https://www.aihero.dev/ai-coding-dictionary/agent-mode): этот ответ это вывод [модели](https://www.aihero.dev/ai-coding-dictionary/model), а не то, что здесь записано.
 
-**Why is it prose instead of a numbered checklist?**
+**Почему это проза, а не нумерованный чеклист?**
 
-It is a fair complaint. An open issue argues that most of the routing is deterministic and that the narrative makes it hard to scan. Nothing stops you asking for the compressed form: "just give me the sequence" gets you the sequence. The prose carries the conditional part: the branches, where a human decision is expected, and where to clear or compact between steps. A flat checklist drops exactly that.
+Это справедливая претензия. Открытый issue утверждает, что большая часть маршрутизации детерминирована и что повествование мешает сканировать. Ничто не мешает попросить сжатую форму: "просто дай последовательность" даёт вам последовательность. Проза несёт условную часть: ветки, где ожидается решение человека, и где очищать или сжимать контекст между шагами. Плоский чеклист как раз это отбрасывает.
 
-**Can it route over my own skills, or another author's?**
+**Может ли он маршрутизировать по моим собственным skill, или по skill другого автора?**
 
-No. Three separate proposals have asked for a router that reads your local `skills/` directory and recommends from whatever is installed. `ask-matt` is not that. It is a map of one set, maintained by hand, and it knows nothing about skills you wrote or installed from elsewhere.
+Нет. Три отдельных предложения просили маршрутизатор, который читает вашу локальную директорию `skills/` и рекомендует из того, что установлено. `ask-matt` это не то. Это карта одного набора, поддерживаемая вручную, и он ничего не знает о skill, которые вы написали или установили откуда-то ещё.
 
-**It told me to edit a SKILL.md.**
+**Он велел мне править SKILL.md.**
 
-That advice is often correct, but the edit rarely lasts. Someone asked it how to make [implement](https://aihero.dev/skills-implement) close tickets, was told to add a line to the skill, and saw the problem at once. `npx skills update` overwrites the file, and the plugin install is read-only. Put standing behaviour in your own `CLAUDE.md` or `AGENTS.md`, or say it in the invocation. Changes you make in the prompt survive updates. People point the flow at Linear instead of GitHub this way, or ask it which open tickets could run in parallel.
+Этот совет часто верен, но правка редко переживает обновление. Кто-то спросил его, как заставить [implement](https://aihero.dev/skills-implement) закрывать tickets, получил совет добавить строку в skill и сразу увидел проблему. `npx skills update` перезаписывает файл, а установка плагина только для чтения. Постоянное поведение кладите в свой `CLAUDE.md` или `AGENTS.md`, или скажите его при вызове. Изменения, которые вы делаете в промпте, переживают обновления. Так люди направляют поток на Linear вместо GitHub, или спрашивают, какие открытые tickets можно вести параллельно.
 
-**It named a skill I don't have, or missed one I do.**
+**Он назвал skill, которого у меня нет, или пропустил тот, который есть.**
 
-Check the changelog for a rename before assuming it is gone. `writing-great-skills` became [writing-for-agents](https://aihero.dev/skills-writing-for-agents) with no alias, `to-prd` became [to-spec](https://aihero.dev/skills-to-spec), and `pathfinder` became [wayfinder](https://aihero.dev/skills-wayfinder). Four skills were retired outright into the skills that absorbed them: `ubiquitous-language`, `design-an-interface`, `qa` and `request-refactor-plan`. If it misses a skill you have, that is the router's own lag, described above.
+Проверьте changelog на переименование, прежде чем считать, что skill исчез. `writing-great-skills` стал [writing-for-agents](https://aihero.dev/skills-writing-for-agents) без алиаса, `to-prd` стал [to-spec](https://aihero.dev/skills-to-spec), а `pathfinder` стал [wayfinder](https://aihero.dev/skills-wayfinder). Четыре skill сняли совсем, в skill, которые их поглотили: `ubiquitous-language`, `design-an-interface`, `qa` и `request-refactor-plan`. Если он пропускает skill, который у вас есть, это собственное отставание маршрутизатора, описанное выше.
 
-## It's working if
+## Работает, если
 
-- It ends by naming what to type and stops there, instead of starting the work itself.
-- The route it gives back mentions where to clear or compact context and where you are expected to review, not just a list of skill names.
-- Where two skills are close, it says which one and why the other is wrong for you.
-- Any claim it makes about another skill's behaviour shows up in the trace as it reading that skill's `SKILL.md`.
-- You recognise your own situation in what it hands back, rather than the nearest generic scenario.
+- Он заканчивает, называя, что набрать, и останавливается на этом, вместо того чтобы самому начинать работу.
+- Маршрут, который он возвращает, упоминает, где очистить или сжать контекст и где от вас ждут ревью, а не только список имён skill.
+- Там, где два skill близки, он говорит, какой из них и почему другой для вас неверен.
+- Любое утверждение, которое он делает о поведении другого skill, видно в трассировке как чтение `SKILL.md` этого skill.
+- Вы узнаёте свою ситуацию в том, что он возвращает, а не ближайший общий сценарий.
 
-## Where it fits
+## Где стоит
 
-`ask-matt` is a **standalone router** that sits over the whole set. It is never a step in a chain. It points into every chain, and the other docs pages link back to it so none of them has to redraw the graph. From here you most often land on [grill-with-docs](https://aihero.dev/skills-grill-with-docs), the head of the main flow, or [triage](https://aihero.dev/skills-triage), the on-ramp for work that arrived rather than work you started.
+`ask-matt` это **самостоятельный маршрутизатор**, который стоит над всем набором. Он никогда не является шагом в цепочке. Он указывает во все цепочки, а остальные страницы документации ссылаются обратно на него, так что ни одной из них не нужно заново рисовать граф. Отсюда вы чаще всего попадаете на [grill-with-docs](https://aihero.dev/skills-grill-with-docs), голову основного потока, или на [triage](https://aihero.dev/skills-triage), въезд для работы, которая пришла, а не для работы, которую вы начали.
 
-It is a [secondary source](https://www.aihero.dev/ai-coding-dictionary/secondary-source) over the skills it describes. Where the router and a `SKILL.md` disagree, the `SKILL.md` is right.
+Это [вторичный источник](https://www.aihero.dev/ai-coding-dictionary/secondary-source) над skill, которые он описывает. Там, где маршрутизатор и `SKILL.md` расходятся, прав `SKILL.md`.

@@ -1,86 +1,86 @@
-## What it does
+## Что делает
 
-`grilling` is the interview loop that stress-tests a plan, a decision, or an idea before anyone acts on it. It maps the subject as a **design tree**: every decision branches into the decisions that hang off it, and interviews you branch by branch until no assumption stays unstated.
+`grilling` это цикл интервью, который проверяет план, решение или идею до того, как кто-то начнёт действовать. Он моделирует предмет как **design tree**: каждое решение ветвится в решения, которые от него зависят, и интервьюирует вас ветка за веткой, пока ни одно допущение не останется невысказанным.
 
-It does not ask one question at a time, and it does not ask everything at once. Each **round** asks the whole **frontier**: every decision whose prerequisites are already settled, and nothing else. Two questions never share a round if one depends on the other; a question that hinges on an answer still open belongs to a later round. Your answers settle decisions, the frontier moves outward, and the next round asks what that unblocked. Thirteen questions typically land in about three rounds rather than thirteen.
+Он не задаёт вопросы по одному и не задаёт всё сразу. Каждый **раунд** спрашивает весь **frontier**: каждое решение, чьи предпосылки уже закрыты, и ничего больше. Два вопроса никогда не попадают в один раунд, если один зависит от другого; вопрос, который опирается на ещё открытый ответ, относится к более позднему раунду. Ваши ответы закрывают решения, frontier сдвигается наружу, и следующий раунд спрашивает то, что это открыло. Тринадцать вопросов обычно укладываются примерно в три раунда, а не в тринадцать.
 
-## When to reach for it
+## Когда брать
 
-Type `/grilling`, or the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) reaches for it on its own when a task fits. It is the only [skill](https://www.aihero.dev/ai-coding-dictionary/skill) in the grilling family that is model-invoked, so you rarely type it. Usually a skill you *did* type runs it for you.
+Наберите `/grilling`, или [агент](https://www.aihero.dev/ai-coding-dictionary/agent) сам потянется за skill, когда задача подходит. Это единственный [skill](https://www.aihero.dev/ai-coding-dictionary/skill) в семье grilling, который вызывает модель, поэтому вы редко набираете его сами. Обычно его за вас запускает skill, который вы *набрали*.
 
-Typing `/grilling` directly gets you the plain interview and nothing else. Where you want something more than that:
+Прямой ввод `/grilling` даёт обычное интервью и больше ничего. Где нужно что-то сверх этого:
 
-| What you have | Reach for |
+| Что у вас есть | Что брать |
 | --- | --- |
-| You aren't working in a working directory | [grill-me](https://aihero.dev/skills-grill-me): the same [session](https://www.aihero.dev/ai-coding-dictionary/session), under a name the agent will never fire by itself |
-| You are in a working directory | [grill-with-docs](https://aihero.dev/skills-grill-with-docs): the same session, and it writes `GLOSSARY.md` and ADRs as it goes |
-| An effort too big to hold in one session | [wayfinder](https://aihero.dev/skills-wayfinder): it charts a map and runs grilling inside the decision tickets |
-| A question that talking cannot settle: how something should look or feel | [prototype](https://aihero.dev/skills-prototype): build the throwaway version, then come back |
-| A skill of your own that needs an interview | Invoke `/grilling` from it, rather than writing another interview |
+| Вы не работаете в рабочей директории | [grill-me](https://aihero.dev/skills-grill-me): та же [сессия](https://www.aihero.dev/ai-coding-dictionary/session), под именем, которое агент сам никогда не вызовет |
+| Вы в рабочей директории | [grill-with-docs](https://aihero.dev/skills-grill-with-docs): та же сессия, и по ходу он пишет `GLOSSARY.md` и ADR |
+| Работа слишком большая, чтобы уместить в одну сессию | [wayfinder](https://aihero.dev/skills-wayfinder): он рисует карту и запускает grilling внутри decision tickets |
+| Вопрос, который разговором не закрыть: как что-то должно выглядеть или ощущаться | [prototype](https://aihero.dev/skills-prototype): соберите одноразовую версию, затем вернитесь |
+| Собственный skill, которому нужно интервью | Вызовите из него `/grilling`, а не пишите ещё одно интервью |
 
-## The round, the frontier, and who decides
+## Раунд, frontier и кто решает
 
-The skill rests on three ideas.
+Skill опирается на три идеи.
 
-The **design tree** is the model of the subject: decisions with decisions hanging off them. The **frontier** is the set of decisions whose prerequisites are all settled: the only questions the agent can ask yet. A **round** is one frontier, asked in full and answered in full.
+**Design tree** это модель предмета: решения, от которых зависят другие решения. **Frontier** это набор решений, у которых все предпосылки закрыты: единственные вопросы, которые агент уже может задать. **Раунд** это один frontier, заданный целиком и отвеченный целиком.
 
-Inside a round, every question has a fixed format: numbered and titled behind a `❓`, then the body, then the agent's recommended answer alone on a `➡️` line. This format lets you answer a round by number ("1 yes, 2 the second option, 3 no, here's why") instead of by quoting questions back. The format has one known problem. The recommendation sometimes argues *against* the question as it was worded, so agreeing with the recommendation means answering "no" to the question. When that happens, answer the recommendation and say so.
+Внутри раунда у каждого вопроса фиксированный формат: номер и заголовок за `❓`, затем тело, затем рекомендуемый ответ агента отдельно на строке `➡️`. Этот формат позволяет ответить на раунд по номерам («1 да, 2 второй вариант, 3 нет, вот почему»), а не цитируя вопросы обратно. У формата есть одна известная проблема. Рекомендация иногда спорит *против* вопроса в той формулировке, в какой он задан, поэтому согласие с рекомендацией значит ответить «нет» на вопрос. Когда так происходит, ответьте на рекомендацию и скажите об этом.
 
-The other half of the design is the split between facts and decisions. Facts are the skill's own job. When a frontier question needs something the [environment](https://www.aihero.dev/ai-coding-dictionary/environment) can settle, the agent dispatches a [sub-agent](https://www.aihero.dev/ai-coding-dictionary/subagent) to find out rather than asking you. Decisions are yours, and the agent must wait for them. An agent running `grilling` that answers its own decisions has broken the skill. The session ends when the frontier is empty. The agent then waits for you to confirm a shared understanding before it acts on what you agreed.
+Другая половина дизайна: разделение фактов и решений. Факты: работа самого skill. Когда вопросу на frontier нужно что-то, что может закрыть [environment](https://www.aihero.dev/ai-coding-dictionary/environment), агент отправляет [sub-agent](https://www.aihero.dev/ai-coding-dictionary/subagent) выяснить это, а не спрашивает вас. Решения ваши, и агент должен их ждать. Агент, который запускает `grilling` и отвечает на собственные решения, сломал skill. Сессия заканчивается, когда frontier пуст. Затем агент ждёт, пока вы подтвердите общее понимание, прежде чем действовать по тому, о чём договорились.
 
-The frontier has one limit. The agent chooses it by judgement; it does not compute it from a graph. So it can put two questions in one round and only later find that one answer should have changed the other. The only guard is to tell it. That reopens the affected branch in the next round.
+У frontier есть одно ограничение. Агент выбирает его суждением; он не вычисляет его из графа. Поэтому он может положить два вопроса в один раунд и лишь позже обнаружить, что один ответ должен был изменить другой. Единственная защита: сказать ему об этом. Это снова открывает затронутую ветку в следующем раунде.
 
-## What lives here and what lives in the wrappers
+## Что живёт здесь и что живёт в обёртках
 
-This page covers the mechanism. The wrapper skills' pages answer the questions people ask most often.
+Эта страница покрывает механизм. Страницы skills-обёрток отвечают на вопросы, которые задают чаще всего.
 
-| Question | Where it is answered |
+| Вопрос | Где на него отвечают |
 | --- | --- |
-| The tree, the frontier, rounds, the question format, facts vs decisions | Here |
-| How long a session should run, what to do with a question you can't answer by talking, how to avoid nodding along | [grill-me](https://aihero.dev/skills-grill-me) |
-| What gets written to `GLOSSARY.md`, what becomes an ADR | [grill-with-docs](https://aihero.dev/skills-grill-with-docs) |
+| Дерево, frontier, раунды, формат вопроса, факты против решений | Здесь |
+| Сколько должна идти сессия, что делать с вопросом, который нельзя закрыть разговором, как не кивать | [grill-me](https://aihero.dev/skills-grill-me) |
+| Что пишется в `GLOSSARY.md`, что становится ADR | [grill-with-docs](https://aihero.dev/skills-grill-with-docs) |
 
-## Common questions
+## Частые вопросы
 
-**Can I go back to one question at a time?**
-Yes, and a large part of the audience does. Add this to your global `CLAUDE.md`:
+**Можно ли вернуться к одному вопросу за раз?**
+Да, и большая часть аудитории так и делает. Добавьте это в глобальный `CLAUDE.md`:
 
 ```
 When grilling, ask one question at a time.
 ```
 
-Not everyone prefers the round-based default. Users who read slowly, who work in a second language, or who use the sequential format to help them focus report that one question at a time works better for them. The opt-out is a supported setting, not a workaround.
+Не всем нравится раундовый default. Пользователи, которые читают медленно, работают на втором языке или используют последовательный формат, чтобы сосредоточиться, сообщают, что один вопрос за раз им подходит лучше. Отказ от раундов: поддерживаемая настройка, а не обходной путь.
 
-**Where did `/batch-grill-me` go?**
-Into this skill. Round-based questioning shipped briefly as a separate skill, then moved into `grilling` itself, so everything built on the primitive (`grill-me`, `grill-with-docs`, `triage`, `wayfinder`) got it at once. There is no `batch-grill-me` to install, and no separate sequential skill either; the `CLAUDE.md` line above is the way back to one-at-a-time.
+**Куда делся `/batch-grill-me`?**
+В этот skill. Раундовые вопросы ненадолго вышли отдельным skill, затем переехали в сам `grilling`, так что всё, что построено на примитиве (`grill-me`, `grill-with-docs`, `triage`, `wayfinder`), получило их сразу. Устанавливать `batch-grill-me` не нужно, и отдельного последовательного skill тоже нет; строка `CLAUDE.md` выше: путь назад к одному вопросу за раз.
 
-**Asking a whole round at once must lose the questions my earlier answers would have raised. Doesn't it?**
-This is the most common objection to rounds, and the frontier answers it. A round only contains questions that do not depend on each other, so no answer in a round can invalidate another question in that round. Your answers still change what comes after them, because the agent works out each next round from scratch. You do lose something, but less than "all questions at once" implies. See the frontier's limit above.
+**Если спрашивать весь раунд сразу, теряются вопросы, которые подняли бы мои более ранние ответы. Разве нет?**
+Это самое частое возражение против раундов, и frontier на него отвечает. Раунд содержит только вопросы, которые не зависят друг от друга, поэтому ни один ответ в раунде не может обнулить другой вопрос того же раунда. Ваши ответы всё равно меняют то, что идёт после них, потому что агент каждый следующий раунд собирает заново. Вы кое-что теряете, но меньше, чем подразумевает «все вопросы сразу». См. ограничение frontier выше.
 
-**It ran out of questions and started building.**
-The confirmation gate exists for this. The skill is finished when you say the understanding is shared, not when the frontier empties. Weaker and faster [models](https://www.aihero.dev/ai-coding-dictionary/model) still skip the gate. Users report this most often on lower-effort or non-frontier models, which collapse "interview until shared understanding" into a couple of questions and an outline. If yours does it, the reliable fix is a line in your own `AGENTS.md` or `CLAUDE.md` telling the agent not to implement without permission.
+**Он закончил вопросы и начал строить.**
+Шлюз подтверждения существует как раз для этого. Skill закончен, когда вы говорите, что понимание общее, а не когда frontier опустел. Более слабые и быстрые [модели](https://www.aihero.dev/ai-coding-dictionary/model) всё ещё пропускают шлюз. Пользователи чаще всего сообщают об этом на моделях с низким effort или не frontier-класса: они сворачивают «интервью до общего понимания» в пару вопросов и набросок. Если ваша так делает, надёжный фикс: строка в вашем `AGENTS.md` или `CLAUDE.md`, которая говорит агенту не реализовывать без разрешения.
 
-**It answered its own questions instead of asking me.**
-That is a bug in the run, and it is the reason the skill's text separates facts from decisions. It happens most when another skill runs `grilling` to resolve a ticket, and the agent takes that task as permission to keep moving. The same constraint is why there is no async mode. People have asked for a variant that reads a GitHub issue and posts one consolidated decision memo, and that is a different skill, because a grilling session that nobody answers has produced the agent's opinion rather than yours.
+**Он ответил на собственные вопросы вместо того, чтобы спросить меня.**
+Это баг прогона, и именно поэтому текст skill отделяет факты от решений. Чаще всего это случается, когда другой skill запускает `grilling`, чтобы закрыть ticket, и агент принимает эту задачу как разрешение двигаться дальше. То же ограничение: причина, почему нет async-режима. Люди просили вариант, который читает GitHub issue и публикует одну сводную memo с решением, и это другой skill, потому что grilling-сессия, на которую никто не отвечает, выдала мнение агента, а не ваше.
 
-**Can I cap the number of questions?**
-No, and a cap is out of scope on purpose. Some plans need three questions and some need fifty; a fixed ceiling either truncates the hard case or feels arbitrary on the easy one. The intended control is plain language. Tell it to wrap up, or stop and accept the plan where it stands. If a session is running very long, the cause is usually that the scope was too big; break the work up and grill the pieces.
+**Можно ли ограничить число вопросов?**
+Нет, и потолок специально вне scope. Одним планам нужны три вопроса, другим пятьдесят; фиксированный потолок либо обрезает сложный случай, либо кажется произвольным на лёгком. Задуманный контроль: обычные слова. Скажите свернуть, или остановитесь и примите план в том виде, в каком он есть. Если сессия идёт очень долго, причина обычно в том, что scope был слишком большим; разбейте работу и прогоните grilling по кускам.
 
-**I installed `grill-me` on its own and nothing happens.**
-`grill-me` is a one-line skill whose whole body is "run a `/grilling` session", so it needs this skill installed too. The same is true of `grill-with-docs`, which additionally needs [domain-modeling](https://aihero.dev/skills-domain-modeling). Installing the whole set avoids the problem; installing selectively means installing the primitives as well.
+**Я установил только `grill-me`, и ничего не происходит.**
+`grill-me` это skill из одной строки, всё тело которого: «запусти сессию `/grilling`», поэтому этот skill тоже должен быть установлен. То же верно для `grill-with-docs`, которому дополнительно нужен [domain-modeling](https://aihero.dev/skills-domain-modeling). Установка всего набора избегает проблемы; выборочная установка значит ставить и примитивы.
 
-**`grill-with-docs` ran, but it never loaded `grilling`.**
-This is a real bug, still unfixed, and users report it across [harnesses](https://www.aihero.dev/ai-coding-dictionary/harness) and models. A skill that names another skill does not reliably cause that skill to load, and `grill-with-docs` names two. The sign is a session that asks everything at once with no recommendations. That means the model is improvising an interview rather than running this one. Asking the agent directly whether it loaded `grilling` and `domain-modeling` usually recovers it.
+**`grill-with-docs` отработал, но `grilling` так и не загрузился.**
+Это настоящий баг, всё ещё не исправленный, и пользователи сообщают о нём на разных [harness](https://www.aihero.dev/ai-coding-dictionary/harness) и моделях. Skill, который называет другой skill, ненадёжно приводит к загрузке того skill, а `grill-with-docs` называет два. Признак: сессия, которая спрашивает всё сразу без рекомендаций. Это значит, что модель импровизирует интервью, а не запускает это. Прямой вопрос агенту, загрузил ли он `grilling` и `domain-modeling`, обычно восстанавливает работу.
 
-## It's working if
+## Работает, если
 
-- A round arrives as a numbered list, each question with its recommendation on a separate `➡️` line, and you can answer the whole round by number.
-- Nothing in a round needs another question in the same round answered first.
-- Later rounds ask things the first round could not have asked.
-- It goes and looks facts up (reading files, dispatching a sub-agent) rather than asking you something it could have found out.
-- It stops at the end and asks you to confirm the understanding is shared, instead of starting work.
-- Question count stays high while round count stays low.
+- Раунд приходит нумерованным списком, у каждого вопроса рекомендация на отдельной строке `➡️`, и вы можете ответить на весь раунд по номерам.
+- Ничто в раунде не требует сначала ответа на другой вопрос того же раунда.
+- Поздние раунды спрашивают то, чего первый раунд спросить не мог.
+- Он идёт и ищет факты (читает файлы, отправляет sub-agent), а не спрашивает вас то, что мог узнать сам.
+- В конце он останавливается и просит подтвердить, что понимание общее, вместо того чтобы начать работу.
+- Число вопросов остаётся высоким, а число раундов низким.
 
-## Where it fits
+## Где стоит
 
-`grilling` is a **primitive**, not a step you schedule: the single source of truth for the interview technique, kept in one place so every skill that needs an interview reaches for it instead of inventing one. [grill-me](https://aihero.dev/skills-grill-me) and [grill-with-docs](https://aihero.dev/skills-grill-with-docs) are its two user-invoked front doors, and `grill-with-docs` is where the main build chain begins, ahead of [to-spec](https://aihero.dev/skills-to-spec). [wayfinder](https://aihero.dev/skills-wayfinder) runs it to resolve decision tickets, [triage](https://aihero.dev/skills-triage) to grill a vague report into a workable one, and [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) to walk the tree once you have picked a candidate to deepen. When you are unsure which entry point fits, [ask-matt](https://aihero.dev/skills-ask-matt) routes you.
+`grilling` это **примитив**, а не шаг, который вы планируете: единственный источник правды для техники интервью, хранимый в одном месте, чтобы каждый skill, которому нужно интервью, тянулся за ним, а не изобретал своё. [grill-me](https://aihero.dev/skills-grill-me) и [grill-with-docs](https://aihero.dev/skills-grill-with-docs) его два входа, которые вызывает пользователь, и с `grill-with-docs` начинается основная цепочка сборки, перед [to-spec](https://aihero.dev/skills-to-spec). [wayfinder](https://aihero.dev/skills-wayfinder) запускает его, чтобы закрывать decision tickets, [triage](https://aihero.dev/skills-triage) чтобы прогнать grilling по смутному отчёту и сделать из него рабочий, а [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) чтобы пройти дерево, когда вы выбрали кандидата для углубления. Если не ясно, какой вход подходит, маршрутизирует [ask-matt](https://aihero.dev/skills-ask-matt).

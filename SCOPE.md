@@ -1,25 +1,25 @@
 # Scope
 
-This repo is the set of skills I use every day. It is curated: ideas are welcome, and each one is judged against the bar below. Issues are for tracking changes to the skills. Questions and discussion go to [GitHub Discussions](https://github.com/mattpocock/skills/discussions).
+Этот репозиторий содержит набор skills, которыми я пользуюсь каждый день. Он курируется: идеи приветствуются, и каждую судят по планке ниже. Issues нужны, чтобы отслеживать изменения skills. Вопросы и обсуждения идут в [GitHub Discussions](https://github.com/mattpocock/skills/discussions).
 
-## The bar
+## Планка
 
-An idea or feedback issue stays open only if it clears **both** parts:
+Идея или issue с обратной связью остаётся открытой, только если проходит **обе** части:
 
-1. **Observed failure.** It describes something that went wrong in a real session: what you ran, what the skill did, what you expected. A hypothetical improvement ("it would be better if...") does not clear this part.
-2. **Fits the philosophy.** It does not match anything in [`.out-of-scope/`](./.out-of-scope/) or a past rejection, and it is not a config option, a harness-specific branch, or a tweak to suit one person's workflow. Those belong in your own `CLAUDE.md` / `AGENTS.md`, or in a fork (skills.sh gives you an editable copy).
+1. **Наблюдаемый сбой.** Описано, что пошло не так в реальной сессии: что запускали, что сделал skill, чего ожидали. Гипотетическое улучшение («было бы лучше, если...») эту часть не проходит.
+2. **Соответствует философии.** Не совпадает ни с чем в [`.out-of-scope/`](./.out-of-scope/) или с прошлым отказом, и это не опция конфигурации, не ветка под конкретный harness и не подстройка под чей-то один workflow. Таким место в вашем `CLAUDE.md` / `AGENTS.md` или в форке (skills.sh даёт редактируемую копию).
 
-Size is irrelevant: a one-word fix and a rewrite face the same bar. Reactions and +1 comments do not count towards it.
+Размер не важен: правка из одного слова и переписывание проходят одну и ту же планку. Реакции и комментарии +1 в зачёт не идут.
 
-## By bucket
+## По корзинам
 
-- **`engineering/`, `productivity/`, `in-progress/`**: the bar above.
-- **`misc/`**: frozen and unmaintained. Every issue is closed. See [`frozen-misc-skills.md`](./.out-of-scope/frozen-misc-skills.md).
-- **New skills**: proposals and contributions are closed. If the behaviour composes from existing skills, it does not get a new one. See [`new-skills.md`](./.out-of-scope/new-skills.md).
+- **`engineering/`, `productivity/`, `in-progress/`**: планка выше.
+- **`misc/`**: заморожено и не сопровождается. Каждый issue закрывается. См. [`frozen-misc-skills.md`](./.out-of-scope/frozen-misc-skills.md).
+- **Новые skills**: предложения и вклады закрыты. Если поведение собирается из существующих skills, новый не нужен. См. [`new-skills.md`](./.out-of-scope/new-skills.md).
 
-## Already decided
+## Уже решено
 
-Each file in [`.out-of-scope/`](./.out-of-scope/) records one rejected concept and why. Read them before filing:
+Каждый файл в [`.out-of-scope/`](./.out-of-scope/) записывает одну отвергнутую идею и почему. Прочитайте их перед созданием issue:
 
 - [`frozen-misc-skills.md`](./.out-of-scope/frozen-misc-skills.md)
 - [`harness-name-collisions.md`](./.out-of-scope/harness-name-collisions.md)
@@ -30,6 +30,6 @@ Each file in [`.out-of-scope/`](./.out-of-scope/) records one rejected concept a
 - [`setup-skill-verify-mode.md`](./.out-of-scope/setup-skill-verify-mode.md)
 - [`subagent-recursion.md`](./.out-of-scope/subagent-recursion.md)
 
-## Unclear issues
+## Неясные issues
 
-An issue that can't be judged against the bar gets one round of questions and the `needs-info` label. With no reply from the reporter in 14 days, it is closed. Rejections close as "not planned".
+Issue, который нельзя оценить по планке, получает один раунд вопросов и метку `needs-info`. Если автор issue не ответил за 14 дней, его закрывают. Отказы закрываются как "not planned".

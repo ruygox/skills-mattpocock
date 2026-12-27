@@ -1,78 +1,78 @@
-## What it does
+## Что делает
 
-`to-questionnaire` turns a decision you can't settle on your own into a **questionnaire**: a Markdown document you hand to the one person who holds what you're missing, for them to fill in async or for the two of you to work through in a meeting.
+`to-questionnaire` превращает решение, которое вы не можете закрыть сами, в **анкету**: Markdown-документ, который вы отдаёте одному человеку, у которого есть то, чего вам не хватает, чтобы он заполнил его асинхронно или чтобы вы вдвоём прошли его на встрече.
 
-It grills you about the **send**, never the subject. An interview about the topic is pointless, because not knowing the topic is why you're writing to someone else. So it asks the two things you can always answer (who this is going to, and what you need back from them) and aims every question in the document at the **gap** between the two.
+Он прогоняет grilling про **отправку**, никогда про предмет. Интервью о теме бессмысленно, потому что незнание темы и есть причина писать другому человеку. Поэтому он спрашивает две вещи, на которые вы всегда можете ответить (кому это идёт и что вам нужно получить обратно) и направляет каждый вопрос в документе на **разрыв** между этими двумя.
 
-## When to reach for it
+## Когда брать
 
-You invoke this by typing `/to-questionnaire`; the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) won't reach for it on its own.
+Вы вызываете это, набрав `/to-questionnaire`; [агент](https://www.aihero.dev/ai-coding-dictionary/agent) сам за этим skill не потянется.
 
-Reach for it when a decision is blocked on knowledge that lives in one other person's head: a client, a domain expert, an exec who owns the business rules, a colleague on a team you don't sit with. Which skill you want depends on where the answers are:
+Берите skill, когда решение упирается в знание, которое живёт в голове одного другого человека: клиент, эксперт предметной области, руководитель, которому принадлежат бизнес-правила, коллега из команды, рядом с которой вы не сидите. Какой skill вам нужен, зависит от того, где ответы:
 
-| The answers are in… | Reach for |
+| Ответы лежат… | Что брать |
 | --- | --- |
-| Your own head, unsharpened | [grill-me](https://aihero.dev/skills-grill-me) |
-| The codebase | [grill-with-docs](https://aihero.dev/skills-grill-with-docs) |
-| Someone else's head | `to-questionnaire` |
-| Nobody's head yet, the question needs something to react to | [prototype](https://aihero.dev/skills-prototype) |
+| У вас в голове, ещё не заострённые | [grill-me](https://aihero.dev/skills-grill-me) |
+| В кодовой базе | [grill-with-docs](https://aihero.dev/skills-grill-with-docs) |
+| В чужой голове | `to-questionnaire` |
+| Пока ни у кого, вопросу нужно что-то, на что можно отреагировать | [prototype](https://aihero.dev/skills-prototype) |
 
-The common case is a [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) session that stalls because some of the questions it raised aren't yours to answer. Run `/to-questionnaire` in that same conversation to take those questions offline, then bring the answers back and carry on.
+Обычный случай: [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling)-сессия, которая застревает, потому что часть поднятых вопросов не вам отвечать. Запустите `/to-questionnaire` в том же разговоре, чтобы унести эти вопросы офлайн, затем принесите ответы обратно и продолжайте.
 
-## The send, not the subject
+## Отправка, а не предмет
 
-The interview is two exchanges, and then it stops.
+Интервью: два обмена, затем оно останавливается.
 
-- **Who is it going to?** Their role, their expertise, their relationship to you. This sets the tone and how much context the document has to carry. An outside client needs orienting; a teammate does not.
-- **What do you need back?** The concrete decisions or facts you can't resolve alone. This becomes the checklist for the finished document. Every item you name gets a question aimed at it.
+- **Кому это идёт?** Их роль, их экспертиза, их отношение к вам. Это задаёт тон и сколько контекста документ должен нести. Внешнему клиенту нужна ориентация; товарищу по команде нет.
+- **Что вам нужно получить обратно?** Конкретные решения или факты, которые вы не можете закрыть сами. Это становится чеклистом готового документа. Каждому пункту, который вы назвали, достаётся вопрос, нацеленный на него.
 
-Everything after that is drafting. The skill writes the file to `to-questionnaire-<slug>.md` in the current directory. There is no setup, no workspace, and nothing to configure.
+Всё после этого: черновик. Skill пишет файл `to-questionnaire-<slug>.md` в текущую директорию. Нет setup, нет workspace и нечего настраивать.
 
-## The document
+## Документ
 
-The document is a **discovery questionnaire**, because you lack the context and the recipient has it. That sets its shape:
+Документ это **анкета для выяснения**, потому что контекста нет у вас, а у получателя он есть. Это задаёт форму:
 
-- A purpose line naming the decision that depends on it, and a short context section for a recipient who knows none of your background.
-- Questions ordered **most-important-first** and grouped under themed headings, because async means you may only get one pass.
-- One idea per question, never compound, with an answer stub beneath it and a *why this matters* line only where a question could be misread.
-- Explicit permission to answer "I don't know", because a flagged uncertainty is useful and a confident guess that reads like a fact is not.
-- A closing catch-all: anything we didn't ask that we should know?
+- Строка цели, которая называет решение, зависящее от этой анкеты, и короткий раздел контекста для получателя, который не знает ничего из вашей предыстории.
+- Вопросы в порядке **сначала самое важное** и сгруппированы под тематическими заголовками, потому что async значит, что у вас может быть только один проход.
+- Одна идея на вопрос, никогда составной, с заготовкой ответа под ним и строкой *почему это важно* только там, где вопрос можно прочитать неверно.
+- Явное разрешение ответить «не знаю», потому что помеченная неопределённость полезна, а уверенная догадка, которая читается как факт, нет.
+- Закрывающий catch-all: что мы не спросили, но должны знать?
 
-The document is deliberately not two things. It isn't **branching**. The questions are a flat, grouped list, not a tree that skips section D if you answered A. It isn't **multi-recipient** either. One run produces one document for one person.
+Документ намеренно не две вещи. Он не **ветвящийся**. Вопросы: плоский сгруппированный список, а не дерево, которое пропускает раздел D, если вы ответили A. Он и не **на нескольких получателей**. Один прогон даёт один документ для одного человека.
 
-## Common questions
+## Частые вопросы
 
-**Does it read my grilling session and extract the questions from it?**
-Not as a step of its own. The skill has no ingest phase. It asks about the send, then drafts. What makes it work after a grilling session is that you run it in the **same conversation**, so the [session](https://www.aihero.dev/ai-coding-dictionary/session) is already in [context](https://www.aihero.dev/ai-coding-dictionary/context) and the drafting can draw on it. If you start it in a fresh session, it knows nothing about the grilling, and you supply the topic again yourself when you answer "what do you need back?".
+**Он читает мою grilling-сессию и вытаскивает из неё вопросы?**
+Не как отдельный шаг. У skill нет фазы ingest. Он спрашивает про отправку, затем пишет черновик. Работает это после grilling-сессии потому, что вы запускаете его в **том же разговоре**, так что [сессия](https://www.aihero.dev/ai-coding-dictionary/session) уже в [context](https://www.aihero.dev/ai-coding-dictionary/context), и черновик может на неё опереться. Если стартовать в свежей сессии, он ничего не знает про grilling, и тему вы снова даёте сами, когда отвечаете «что вам нужно получить обратно?».
 
-**The missing answers don't all live with the same person. Can it split them by recipient?**
-No. Step one asks for *the* recipient, singular, and the skill pitches the tone and context of the whole document at them. If three people hold three parts of the answer, run it three times, once per person. People have asked for one document that routes questions by discipline or role, but that did not ship.
+**Недостающие ответы живут не у одного человека. Можно разделить их по получателям?**
+Нет. Шаг один спрашивает *того* получателя, в единственном числе, и skill настраивает тон и контекст всего документа на него. Если три человека держат три части ответа, запустите skill три раза, по разу на человека. Люди просили один документ, который маршрутизирует вопросы по дисциплине или роли, но это не вышло.
 
-**Are the questions dependent: does it skip sections based on earlier answers?**
-No. The dependent-question design was explored and did not ship. The output is a static document: themed groups, most-important-first, every question live. The objection to it is fair. A [model](https://www.aihero.dev/ai-coding-dictionary/model) that plans more than two or three questions ahead of a real answer plans badly, and a branching document has to plan all of them ahead of every answer.
+**Зависят ли вопросы друг от друга: пропускает ли он разделы по ранним ответам?**
+Нет. Дизайн с зависимыми вопросами исследовали и не выпустили. Вывод: статический документ: тематические группы, сначала самое важное, каждый вопрос живой. Возражение против этого справедливое. [Модель](https://www.aihero.dev/ai-coding-dictionary/model), которая планирует больше двух или трёх вопросов вперёд до реального ответа, планирует плохо, а ветвящийся документ должен спланировать их все вперёд до каждого ответа.
 
-**What if the recipient doesn't know either?**
-The document tells them to say so. It explicitly asks for "I don't know" and partial answers. A flagged uncertainty is worth more than a guess, because a vague answer and a confidently wrong one look identical once they're back in your context.
+**Что если получатель тоже не знает?**
+Документ говорит ему так и сказать. Он явно просит «не знаю» и частичные ответы. Помеченная неопределённость стоит больше догадки, потому что расплывчатый ответ и уверенно неверный выглядят одинаково, когда они вернулись в ваш контекст.
 
-**Does it send it anywhere (Slack, an issue tracker, email)?**
-No. It writes a Markdown file in the current directory and tells you the path. Delivery is yours: paste it into a [ticket](https://www.aihero.dev/ai-coding-dictionary/ticket), drop it in a Slack thread, attach it to an email, or open it on a shared screen and work through it live. People have done all four by hand.
+**Он куда-то это отправляет (Slack, трекер issues, email)?**
+Нет. Он пишет Markdown-файл в текущую директорию и говорит вам путь. Доставка ваша: вставьте в [ticket](https://www.aihero.dev/ai-coding-dictionary/ticket), бросьте в тред Slack, приложите к письму или откройте на общем экране и пройдите вживую. Люди делали все четыре вручную.
 
-**Isn't this just `/grill-me` in batch mode?**
-No. `grill-me` already asks in **rounds**. It asks the whole frontier of open questions at once, then recomputes it from your answers, so it already meets the "give me all the questions at once" need. `to-questionnaire` differs on another axis. It is about whose head the answers are in, not how the questions are delivered. To answer them yourself faster, use `grill-me`. To get them out of someone else, use this.
+**Это просто `/grill-me` в batch-режиме?**
+Нет. `grill-me` уже спрашивает **раундами**. Он спрашивает весь frontier открытых вопросов сразу, затем пересчитывает его по вашим ответам, так что потребность «дай все вопросы сразу» он уже закрывает. `to-questionnaire` отличается по другой оси. Речь о том, в чьей голове ответы, а не о том, как доставляются вопросы. Чтобы ответить самим быстрее, используйте `grill-me`. Чтобы вытащить ответы из другого человека, используйте этот skill.
 
-**Couldn't I just ask the agent for this without a skill?**
-Yes, and plenty of people did before it existed: `OPEN_QUESTIONS.md` files, spreadsheets sent to clients, a "needs more info" ticket per unanswered question. The skill buys you two things: the interview never drifts onto the subject, and the document comes out in a shape a non-technical recipient can fill in. If you already have a house format that works, you don't need this.
+**Нельзя ли просто попросить агента об этом без skill?**
+Можно, и многие так делали до его появления: файлы `OPEN_QUESTIONS.md`, таблицы, отправленные клиентам, ticket «needs more info» на каждый неотвеченный вопрос. Skill покупает вам две вещи: интервью никогда не съезжает на предмет, и документ выходит в форме, которую может заполнить нетехнический получатель. Если у вас уже есть домашний формат, который работает, этот skill не нужен.
 
-## It's working if
+## Работает, если
 
-- It asks about the recipient and about what you need back, then stops asking. If it asks about the subject itself, the skill has gone wrong.
-- Every item you named as "what I need back" is traceable to a question in the file.
-- The questions read as aimed at what the *recipient* knows, not as your own open questions copied down verbatim.
-- You could hand the file to someone who wasn't in the conversation and they would know why they got it and by when to reply.
-- The answers that come back are usable input for a new grilling round, rather than a fresh set of questions.
+- Он спрашивает про получателя и про то, что вам нужно получить обратно, затем перестаёт спрашивать. Если он спрашивает про сам предмет, skill пошёл не так.
+- Каждый пункт, который вы назвали как «что мне нужно получить обратно», прослеживается до вопроса в файле.
+- Вопросы читаются как нацеленные на то, что знает *получатель*, а не как ваши собственные открытые вопросы, скопированные дословно.
+- Вы можете отдать файл человеку, которого не было в разговоре, и он поймёт, зачем его получил и к какому сроку ответить.
+- Ответы, которые возвращаются, годятся как вход для нового раунда grilling, а не как свежий набор вопросов.
 
-## Where it fits
+## Где стоит
 
-`to-questionnaire` is a reach-for-it-anytime standalone. You use it where your own knowledge ends and the next move is to ask another person, not to run another skill. That is most often mid-flow, when planning has stalled on something that isn't yours to decide.
+`to-questionnaire` это standalone, за которым можно потянуться в любой момент. Вы используете его там, где кончается ваше знание и следующий ход: спросить другого человека, а не запустить ещё один skill. Чаще всего это посреди потока, когда планирование застряло на том, что решать не вам.
 
-Its neighbour is [grill-me](https://aihero.dev/skills-grill-me), and the two differ on where the answers live. Grilling gets the answers from you; a questionnaire gets them from someone else. Feed what comes back into another grilling round, or into [grill-with-docs](https://aihero.dev/skills-grill-with-docs) or [to-spec](https://aihero.dev/skills-to-spec) if the work is heading for a build. When you're unsure which skill fits the moment, [ask-matt](https://aihero.dev/skills-ask-matt) routes you.
+Сосед: [grill-me](https://aihero.dev/skills-grill-me), и эти два отличаются тем, где живут ответы. Grilling берёт ответы у вас; анкета берёт их у другого. Скормите то, что вернётся, в ещё один раунд grilling, или в [grill-with-docs](https://aihero.dev/skills-grill-with-docs) или [to-spec](https://aihero.dev/skills-to-spec), если работа идёт к сборке. Если не ясно, какой skill подходит моменту, маршрутизирует [ask-matt](https://aihero.dev/skills-ask-matt).

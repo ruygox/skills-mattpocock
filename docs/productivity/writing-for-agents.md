@@ -1,70 +1,70 @@
-## What it does
+## Что делает
 
-`writing-for-agents` is the reference for writing agent-facing documents: a skill, an `AGENTS.md` or `CLAUDE.md`, a [spec](https://www.aihero.dev/ai-coding-dictionary/spec), a runtime prompt, a README, any doc an [agent](https://www.aihero.dev/ai-coding-dictionary/agent) reads. The format differs, but the writing does not. The same levers make each one predictable, so the agent follows the same *process* on every run (not necessarily to the same output).
+`writing-for-agents` это справочник по написанию документов для агентов: skill, `AGENTS.md` или `CLAUDE.md`, [spec](https://www.aihero.dev/ai-coding-dictionary/spec), runtime prompt, README, любой документ, который читает [агент](https://www.aihero.dev/ai-coding-dictionary/agent). Формат разный, а письмо нет. Одни и те же рычаги делают каждый предсказуемым, так что агент следует одному и тому же *процессу* на каждом прогоне (не обязательно к одному и тому же выводу).
 
-Its default fix is to delete, not to explain. Ask an agent to write instructions for another agent and it spends most of its words explaining what the [model](https://www.aihero.dev/ai-coding-dictionary/model) already knows. Each of those lines is a **no-op**: it costs [context](https://www.aihero.dev/ai-coding-dictionary/context) and changes no behaviour. This reference helps you find them, so it is as useful on a document you already have as on a blank file.
+Его default-фикс: удалять, а не объяснять. Попросите агента написать инструкции для другого агента, и он потратит большую часть слов на объяснение того, что [модель](https://www.aihero.dev/ai-coding-dictionary/model) уже знает. Каждая такая строка: **no-op**: она стоит [контекста](https://www.aihero.dev/ai-coding-dictionary/context) и не меняет поведение. Этот справочник помогает их найти, поэтому он так же полезен на документе, который у вас уже есть, как на пустом файле.
 
-It was called `writing-great-skills` until v1.1. The new name fits what it always was. Almost none of it is specific to skills. The skill-only mechanics (frontmatter, the model- versus user-invoked choice, router skills) live in a linked `SKILL-MECHANICS.md` that you read only when the document in front of you is a skill.
+До v1.1 он назывался `writing-great-skills`. Новое имя подходит тому, чем он всегда был. Почти ничто в нём не специфично для skills. Механика, которая касается только skills (frontmatter, выбор между вызовом моделью и пользователем, router skills), живёт в связанном `SKILL-MECHANICS.md`, который вы читаете только когда документ перед вами: skill.
 
-## When to reach for it
+## Когда брать
 
-Type `/writing-for-agents`, or the agent reaches for it on its own when you're creating or editing a skill, or modifying `AGENTS.md` or `CLAUDE.md`.
+Наберите `/writing-for-agents`, или агент сам потянется за skill, когда вы создаёте или правите skill, либо меняете `AGENTS.md` или `CLAUDE.md`.
 
-Reach for it by hand for everything else an agent reads: your docs, specs and [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket), system and [AFK](https://www.aihero.dev/ai-coding-dictionary/afk) prompts. The test is one question: does an agent read this? It does not matter how the agent gets the document: a pointer names it, a human pastes it, or it is in the repo. To find out what a codebase contains, use [grill-with-docs](https://aihero.dev/skills-grill-with-docs). This reference controls how a document reads, not what it knows.
+Берите его вручную для всего остального, что читает агент: ваши docs, spec и [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket), системные и [AFK](https://www.aihero.dev/ai-coding-dictionary/afk) prompts. Проверка: один вопрос: читает ли это агент? Неважно, как агент получает документ: указатель его называет, человек вставляет, или он лежит в repo. Чтобы узнать, что содержит кодовая база, используйте [grill-with-docs](https://aihero.dev/skills-grill-with-docs). Этот справочник управляет тем, как документ читается, а не тем, что он знает.
 
-## The two loads
+## Две нагрузки
 
-The central idea is two budgets that every document and pointer spends:
+Центральная идея: два бюджета, которые тратит каждый документ и указатель:
 
-- **Context load**: the cost of always-loaded material on the agent's window: an `AGENTS.md` line, a skill description, anything sitting in context every [turn](https://www.aihero.dev/ai-coding-dictionary/turn) whether or not it fires.
-- **Cognitive load**: the cost to you of remembering which documents exist and when to reach for each. You are the index. Do not try to minimise this cost, because it is the price of human agency.
+- **Нагрузка на контекст**: цена всегда загруженного материала на окне агента: строка `AGENTS.md`, описание skill, всё, что сидит в контексте каждый [ход](https://www.aihero.dev/ai-coding-dictionary/turn), срабатывает оно или нет.
+- **Когнитивная нагрузка**: цена для вас помнить, какие документы существуют и когда за каждым тянуться. Индекс: вы. Не пытайтесь минимизировать эту цену, потому что это плата за человеческую агентность.
 
-Once you think in these two loads, most authoring decisions (split or don't, inline or disclose, point or push) become the same trade made in different places.
+Когда вы думаете этими двумя нагрузками, большинство авторских решений (делить или нет, inline или раскрывать, указывать или пушить) становятся одним и тем же компромиссом в разных местах.
 
-## The levers
+## Рычаги
 
-- **[Context pointers](https://www.aihero.dev/ai-coding-dictionary/context-pointer)**: the reference held in context that names out-of-context material and encodes when to reach it. A skill description and an `AGENTS.md` line naming a doc are the same thing. The pointer's *wording*, not its target, decides how reliably the agent follows it.
-- **Information hierarchy**: the ladder from in-file step, to in-file reference, to disclosed reference behind a pointer. **[Progressive disclosure](https://www.aihero.dev/ai-coding-dictionary/progressive-disclosure)** is moving material down that ladder so the top stays easy to read.
-- **Completion criteria**: how clear and demanding each step's done-condition is, and the **legwork** that demand causes. They are the defence against **premature completion**.
-- **Leading words**: a compact concept already in the model's pretraining (*tight*, *red*, *[tracer bullet](https://www.aihero.dev/tracer-bullets)*) that the agent thinks with while running the document. It works in two places. In the body it guides execution, and in the pointer it triggers invocation.
-- **Pruning**: single source of truth, relevance, and the no-op test applied sentence by sentence, against **duplication**, **sediment** and **sprawl**.
+- **[Context pointers](https://www.aihero.dev/ai-coding-dictionary/context-pointer)**: ссылка, которая держится в контексте, называет материал вне контекста и кодирует, когда к нему тянуться. Описание skill и строка `AGENTS.md`, которая называет документ, одно и то же. *Формулировка* указателя, а не его цель, решает, насколько надёжно агент за ним следует.
+- **Иерархия информации**: лестница от шага в файле, к ссылке в файле, к раскрытой ссылке за указателем. **[Progressive disclosure](https://www.aihero.dev/ai-coding-dictionary/progressive-disclosure)** это спуск материала по этой лестнице, чтобы верх оставался лёгким для чтения.
+- **Критерии завершения**: насколько ясны и требовательны условия «готово» у каждого шага, и **черновая работа**, которую это требование вызывает. Они защита от **преждевременного завершения**.
+- **Ведущие слова**: компактное понятие, уже сидящее в предобучении модели (*tight*, *red*, *[tracer bullet](https://www.aihero.dev/tracer-bullets)*), которым агент думает, пока выполняет документ. Оно работает в двух местах. В теле оно направляет выполнение, в указателе запускает вызов.
+- **Обрезка**: единственный источник правды, релевантность и тест no-op, применённые предложение за предложением, против **дублирования**, **осадка** и **расползания**.
 
-## Common questions
+## Частые вопросы
 
-**Where did `/writing-great-skills` go?**
-It is this skill, renamed in v1.1. Users pointed it at `AGENTS.md`, docs, specs, tickets and runtime prompts long before the rename. Structure, leading words and pruning apply to any text an agent reads. There is no alias. Reinstall under the new name.
+**Куда делся `/writing-great-skills`?**
+Это этот skill, переименованный в v1.1. Пользователи направляли его на `AGENTS.md`, docs, spec, tickets и runtime prompts задолго до переименования. Структура, ведущие слова и обрезка применяются к любому тексту, который читает агент. Алиаса нет. Переустановите под новым именем.
 
-**"Writing for agents": so the agent does the writing?**
-The other way round. You are the author; the agent is the reader. That is what makes it hard. You write for a reader that has already read everything, so explanation is waste and precision is the whole job.
+**«Writing for agents»: значит, пишет агент?**
+Наоборот. Автор: вы; читатель: агент. От этого и трудно. Вы пишете для читателя, который уже всё прочитал, поэтому объяснение: трата, а точность: вся работа.
 
-**Can't I just ask the agent to write it for me?**
-You can, and it will produce something verbose. Left alone the model explains what it already knows, and it will not apply the no-op test or reach for a leading word on its own. Use the reference to review the draft. Most of its value comes from that review pass.
+**Нельзя ли просто попросить агента написать это за меня?**
+Можно, и он выдаст многословное. Если оставить модель самой, она объясняет то, что уже знает, и сама не применит тест no-op и не потянется за ведущим словом. Используйте справочник, чтобы ревьюить черновик. Большая часть его ценности приходит с этого прохода ревью.
 
-**I asked an agent to trim a document and it cut the functionality.**
-Agents told to "streamline" optimise for length, because length is the thing they can see. The no-op test checks behaviour, not style: delete the line and ask whether the agent's behaviour changed. When a sentence fails, delete the whole sentence rather than trim words from it, and settle a disagreement about it by running the document, not by arguing.
+**Я попросил агента урезать документ, и он вырезал функциональность.**
+Агенты, которым сказали «упростить», оптимизируют длину, потому что длину они видят. Тест no-op проверяет поведение, а не стиль: удалите строку и спросите, изменилось ли поведение агента. Когда предложение не проходит, удалите всё предложение, а не обрезайте из него слова, и решайте спор о нём прогоном документа, а не спором.
 
-**How do I know when it's done?**
-When it works, and you can no longer find duplication, sediment or no-ops. There is no automated eval. You check by running the document by hand and using the failure-mode vocabulary to diagnose problems. When a document misbehaves, the same vocabulary helps you fix it: name the failure mode first, then fix that.
+**Как понять, что готово?**
+Когда работает, и вы больше не находите дублирование, осадок или no-ops. Автоматического eval нет. Вы проверяете, прогоняя документ вручную и используя словарь режимов отказа, чтобы диагностировать проблемы. Когда документ ведёт себя плохо, тот же словарь помогает его починить: сначала назовите режим отказа, затем чините именно его.
 
-**Should this live in `CLAUDE.md` or somewhere else?**
-Ask which load you want to pay. `CLAUDE.md` loads into every [session](https://www.aihero.dev/ai-coding-dictionary/session) unconditionally. Material behind a pointer costs only the pointer's own line until it fires. Anything that applies in one session out of ten costs context load in the other nine.
+**Этому место в `CLAUDE.md` или где-то ещё?**
+Спросите, какую нагрузку вы хотите платить. `CLAUDE.md` безусловно грузится в каждую [сессию](https://www.aihero.dev/ai-coding-dictionary/session). Материал за указателем стоит только собственной строки указателя, пока не сработает. Всё, что применимо в одной сессии из десяти, стоит нагрузки на контекст в остальных девяти.
 
-**Do I need to rewrite my documents for each new model?**
-Mostly no, and over-fitting to one model causes its own problems. Updating for a new model is usually another no-op pass rather than a rewrite.
+**Нужно ли переписывать документы под каждую новую модель?**
+В основном нет, и переобучение под одну модель само создаёт проблемы. Обновление под новую модель обычно ещё один проход no-op, а не переписывание.
 
-**My skill only works on the exact task I built it from.**
-The common method (do the work once, then have the agent write it up as a skill) fits that one run too closely, and the examples come out too specific. Keep the run as evidence, then generalise on purpose: strip what belonged to that repo and those files, and write for the class of task.
+**Мой skill работает только на той точной задаче, из которой я его собрал.**
+Обычный метод (сделать работу один раз, затем поручить агенту описать её как skill) слишком плотно сидит на том одном прогоне, и примеры выходят слишком конкретными. Сохраните прогон как свидетельство, затем намеренно обобщите: срежьте то, что принадлежало тому repo и тем файлам, и пишите для класса задачи.
 
-**English isn't my first language. Do I lose the leading-word advantage?**
-No. Finding the word that packs the most behaviour into the fewest [tokens](https://www.aihero.dev/ai-coding-dictionary/token) is work the reference does for you.
+**Английский не мой родной язык. Теряю ли я преимущество ведущего слова?**
+Нет. Найти слово, которое упаковывает больше всего поведения в меньше всего [токенов](https://www.aihero.dev/ai-coding-dictionary/token), это работа, которую справочник делает за вас.
 
-## It's working if
+## Работает, если
 
-- The document gets shorter as it gets better, and you are surprised how little is left.
-- You can point at a leading word and see it change the agent's behaviour in more than one place.
-- Nothing is stated twice, in any form. Duplication is the most reliable sign a document was never tested.
-- Reference that only one branch needs sits behind a pointer rather than in the main file.
+- Документ становится короче по мере того, как становится лучше, и вы удивляетесь, как мало осталось.
+- Вы можете указать на ведущее слово и увидеть, как оно меняет поведение агента больше чем в одном месте.
+- Ничто не сказано дважды, ни в какой форме. Дублирование: самый надёжный знак, что документ никогда не тестировали.
+- Ссылка, которая нужна только одной ветке, сидит за указателем, а не в основном файле.
 
-## Where it fits
+## Где стоит
 
-This is a reach-for-it-anytime standalone reference. It applies to the whole set, not to one skill. Every skill here was written with it, and it also covers the documents the other skills produce (a `GLOSSARY.md` and its ADRs, a spec, a ticket) once an agent has to read them. Its one direct caller is [retro](https://aihero.dev/skills-retro), which loads it before proposing any steering file or skill. When you're unsure which skill or flow fits a task, [ask-matt](https://aihero.dev/skills-ask-matt) routes you over the whole set.
+Это standalone-справочник, за которым можно потянуться в любой момент. Он применяется ко всему набору, а не к одному skill. Каждый skill здесь написан с ним, и он покрывает и документы, которые производят другие skills (`GLOSSARY.md` и его ADR, spec, ticket), когда агенту их нужно читать. Его единственный прямой вызывающий: [retro](https://aihero.dev/skills-retro), который загружает его перед тем, как предлагать любой steering-файл или skill. Если не ясно, какой skill или поток подходит задаче, [ask-matt](https://aihero.dev/skills-ask-matt) маршрутизирует вас по всему набору.

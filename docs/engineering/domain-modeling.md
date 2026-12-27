@@ -1,89 +1,89 @@
-## What it does
+## Что делает
 
-`domain-modeling` builds and sharpens a project's **ubiquitous language** while you are designing. It challenges a term that conflicts with the glossary, asks for a precise word where you used a vague one, and tests a relationship against a concrete scenario until the boundaries are exact.
+`domain-modeling` строит и затачивает **ubiquitous language** проекта, пока вы проектируете. Он оспаривает термин, который конфликтует с глоссарием, просит точное слово там, где вы использовали размытое, и проверяет отношение на конкретном сценарии, пока границы не станут точными.
 
-It is the **active** discipline, not the passive one. Any skill can read `GLOSSARY.md` to borrow its vocabulary. This skill is for when you are *changing* the model, which is why it interrupts you. It writes a term into `GLOSSARY.md` at the moment you settle it, in the middle of the conversation, rather than producing a tidy glossary at the end. A glossary written at the end is a summary of a [session](https://www.aihero.dev/ai-coding-dictionary/session); the inline version is the session's output.
+Это **активная** дисциплина, а не пассивная. Любой skill может прочитать `GLOSSARY.md`, чтобы взять его словарь. Этот skill для случаев, когда вы *меняете* модель, поэтому он вас прерывает. Он записывает термин в `GLOSSARY.md` в тот момент, когда вы его закрываете, посреди разговора, а не производит аккуратный глоссарий в конце. Глоссарий, написанный в конце, это резюме [сессии](https://www.aihero.dev/ai-coding-dictionary/session); встроенная версия и есть вывод сессии.
 
-## When to reach for it
+## Когда брать
 
-Type `/domain-modeling`, or the agent reaches for it automatically when a task fits. In practice, automatic invocation is the weakest part of the skill. When `grill-with-docs` or `wayfinder` say to load it, [models](https://www.aihero.dev/ai-coding-dictionary/model) often load `grilling` and skip this one. If a [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) session runs and `GLOSSARY.md` is unchanged at the end, that is what happened. Invoke it by name alongside the other skill.
+Наберите `/domain-modeling`, или агент возьмёт его автоматически, когда задача подходит. На практике автоматический вызов самая слабая часть skill. Когда `grill-with-docs` или `wayfinder` говорят его загрузить, [модели](https://www.aihero.dev/ai-coding-dictionary/model) часто загружают `grilling` и пропускают этот. Если [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling)-сессия прошла, а `GLOSSARY.md` в конце не изменился, случилось именно это. Вызывайте его по имени рядом с другим skill.
 
-Reach for it when the *words* are the problem:
+Берите его, когда проблема в *словах*:
 
-| The situation | The move |
+| Ситуация | Ход |
 | --- | --- |
-| Two people mean different things by "cancellation" | `domain-modeling`: pick the canonical term, list the other under `_Avoid_` |
-| "Account" is doing three jobs in three files | `domain-modeling`: split it into Customer and User |
-| You just made a hard-to-reverse architectural choice | `domain-modeling`: it offers an ADR, if the choice clears the bar |
-| The module's *shape* is the problem: where the seam goes, how deep the interface is | [codebase-design](https://aihero.dev/skills-codebase-design) |
-| You want the whole plan interrogated before you build | [grill-with-docs](https://aihero.dev/skills-grill-with-docs), which drives this skill underneath |
-| You want a term looked up, not changed | Nothing. Read `GLOSSARY.md`. It is a file. |
+| Два человека имеют в виду разное под "cancellation" | `domain-modeling`: выбрать канонический термин, перечислить другой под `_Avoid_` |
+| "Account" делает три работы в трёх файлах | `domain-modeling`: разбить на Customer и User |
+| Вы только что приняли трудно обратимое архитектурное решение | `domain-modeling`: он предлагает ADR, если выбор проходит планку |
+| Проблема в *форме* модуля: куда идёт seam, насколько глубокий interface | [codebase-design](https://aihero.dev/skills-codebase-design) |
+| Вы хотите допросить весь план, прежде чем собирать | [grill-with-docs](https://aihero.dev/skills-grill-with-docs), который ведёт этот skill под собой |
+| Вы хотите посмотреть термин, а не менять его | Ничего. Прочитайте `GLOSSARY.md`. Это файл. |
 
-## Prerequisites
+## Что нужно заранее
 
-None up front. The skill writes into two places and creates both lazily:
+Заранее ничего. Skill пишет в два места и создаёт оба лениво:
 
-- **`GLOSSARY.md`** at the repo root. The skill creates it when you settle the first term. In a repo with a `GLOSSARY-MAP.md` at the root, terms go into the per-context `GLOSSARY.md` the map points at instead.
-- **`docs/adr/`**. The skill creates it with the first ADR that clears the bar.
+- **`GLOSSARY.md`** в корне репозитория. Skill создаёт его, когда вы закрываете первый термин. В репозитории с `GLOSSARY-MAP.md` в корне термины идут в `GLOSSARY.md` того контекста, на который указывает карта.
+- **`docs/adr/`**. Skill создаёт его с первым ADR, который проходит планку.
 
-Nothing needs to exist before you start, and the skill creates nothing in advance.
+Ничего не должно существовать до старта, и skill ничего не создаёт заранее.
 
-## Two artifacts, two bars
+## Два артефакта, две планки
 
-The glossary and the ADR have different bars. Most of the trouble with this skill comes from mixing them up.
+У глоссария и у ADR разные планки. Большая часть проблем с этим skill возникает из-за того, что их путают.
 
 | | `GLOSSARY.md` | `docs/adr/NNNN-slug.md` |
 | --- | --- | --- |
-| Holds | Terms. What a thing **is**, in one or two sentences, with rejected synonyms under `_Avoid_` | One decision, in one to three sentences: context, choice, reason |
-| Bar to write | A vague term became canonical | **All three**: hard to reverse, surprising without context, the result of a real trade-off |
-| Written | Inline, the moment the term is settled | Offered, not assumed |
-| Never holds | Implementation details, a [spec](https://www.aihero.dev/ai-coding-dictionary/spec), a scratch pad, general programming concepts | A diary of every choice made this session |
+| Держит | Термины. Что вещь **есть**, в одном или двух предложениях, с отвергнутыми синонимами под `_Avoid_` | Одно решение, в одном-трёх предложениях: контекст, выбор, причина |
+| Планка для записи | Размытый термин стал каноническим | **Все три**: трудно обратимо, удивительно без контекста, результат настоящего компромисса |
+| Пишется | Встроенно, в момент, когда термин закрыт | Предлагается, не предполагается |
+| Никогда не держит | Детали реализации, [spec](https://www.aihero.dev/ai-coding-dictionary/spec), черновик, общие концепты программирования | Дневник каждого выбора, сделанного в этой сессии |
 
-Miss any one of the ADR's three tests and there is no ADR. An easily-reversed decision will just get reversed; an unsurprising one is nobody's question; one with no real alternative records that you did the obvious thing.
+Пропустите любой из трёх тестов ADR, и ADR не будет. Легко обратимое решение просто обратят; неудивительное ничей вопрос; решение без настоящей альтернативы записывает, что вы сделали очевидное.
 
-The `GLOSSARY.md` rule matters most, because it is the one that breaks in practice. **It is a glossary and nothing else.** Left unchecked, models treat "write to `GLOSSARY.md`" as permission to persist every answer you give, and the file turns into a running spec. This is the most-reported problem with the skill, across several models.
+Правило `GLOSSARY.md` важнее всего, потому что именно оно ломается на практике. **Это глоссарий и больше ничего.** Без проверки модели воспринимают "писать в `GLOSSARY.md`" как разрешение сохранять каждый ответ, который вы даёте, и файл превращается в бегущий spec. Это самая часто сообщаемая проблема со skill, на нескольких моделях.
 
-## Cross-referencing, and where it stops
+## Сверка, и где она останавливается
 
-When you state how something works, the skill checks the code and points out any contradiction. *"Your code cancels entire Orders, but you just said partial cancellation is possible, which is right?"* The skill makes the language and the code agree, out loud, before it changes either.
+Когда вы говорите, как что-то работает, skill сверяет код и указывает на любое противоречие. *"Ваш код отменяет Orders целиком, но вы только что сказали, что возможна частичная отмена, что верно?"* Skill заставляет язык и код совпасть, вслух, прежде чем менять любое из двух.
 
-It cross-references **code** and the committed `GLOSSARY.md` and ADRs, and nothing else. It does not search your issue tracker. If your team argued out a naming collision and settled it in a closed issue months ago, the skill raises it again as if it were new. There is [an open request](https://github.com/mattpocock/skills/issues/717) to fix this. Until then, the workaround is to put the instruction in your own `docs/agents/domain.md`, which the skills already read.
+Он сверяет **код** и закоммиченные `GLOSSARY.md` и ADR, и больше ничего. Он не ищет в вашем трекере issues. Если команда разобрала столкновение имён и закрыла его в закрытом issue несколько месяцев назад, skill снова поднимет это, как будто оно новое. Есть [открытый запрос](https://github.com/mattpocock/skills/issues/717) это исправить. Пока что обходной путь: положить инструкцию в свой `docs/agents/domain.md`, который skill уже читают.
 
-## Common questions
+## Частые вопросы
 
-**My `GLOSSARY.md` is 500 lines. 1,000. 3,000. What do I do?**
-The size is a symptom. The cause is that the file has taken in implementation detail and decisions that never belonged in a glossary. The fix is a direct instruction: `/grill-with-docs make my GLOSSARY.md more concise and remove any implementation details from it`. Run it against a bloated file and most of it goes. Only split it with a `GLOSSARY-MAP.md` once the file is lean and still covers two domains that a reader would not want to hold at once. Splitting a bloated file gives you several bloated files. The skill's guidance here is not yet strong enough to prevent the growth in the first place, and the issue tracking that is still open.
+**Мой `GLOSSARY.md` на 500 строк. 1 000. 3 000. Что делать?**
+Размер это симптом. Причина в том, что файл вобрал детали реализации и решения, которым в глоссарии никогда не было места. Исправление это прямая инструкция: `/grill-with-docs make my GLOSSARY.md more concise and remove any implementation details from it`. Запустите её против раздутого файла, и большая часть уйдёт. Делите его через `GLOSSARY-MAP.md` только когда файл худой и всё ещё покрывает две области, которые читатель не хотел бы держать сразу. Деление раздутого файла даёт несколько раздутых файлов. Руководство skill здесь ещё недостаточно сильно, чтобы предотвратить рост изначально, и issue, который это отслеживает, всё ещё открыт.
 
-**Do I need a `GLOSSARY.md` or a `GLOSSARY-MAP.md`?**
-Start with one `GLOSSARY.md`. Count [bounded contexts](https://martinfowler.com/bliki/BoundedContext.html), not packages: a monorepo with twenty packages can share one language. Move to a `GLOSSARY-MAP.md` when the same word means different things in two parts of the repo, and both meanings are right. To make the split, run `/domain-modeling split GLOSSARY.md by bounded context`. Each context gets its own `GLOSSARY.md`, and the map at the repo root links to them.
+**Нужен ли мне `GLOSSARY.md` или `GLOSSARY-MAP.md`?**
+Начните с одного `GLOSSARY.md`. Считайте [ограниченные контексты](https://martinfowler.com/bliki/BoundedContext.html), а не пакеты: монорепозиторий с двадцатью пакетами может делить один язык. Переходите на `GLOSSARY-MAP.md`, когда одно и то же слово значит разное в двух частях репозитория, и оба значения верны. Чтобы сделать разделение, запустите `/domain-modeling split GLOSSARY.md by bounded context`. Каждый контекст получает свой `GLOSSARY.md`, и карта в корне репозитория ссылается на них.
 
-**Why is it `GLOSSARY.md` and not `CONTEXT.md`?**
-It was `CONTEXT.md` (and `CONTEXT-MAP.md`) until 1.3.0. The file is a glossary and nothing else, so `GLOSSARY.md` says so, and, as one reader put it, "with ai agents everything is [context](https://www.aihero.dev/ai-coding-dictionary/context)". If your repo still has a `CONTEXT.md`, re-run `/setup-matt-pocock-skills`: it offers to `git mv` the file and update `docs/agents/domain.md`. Every skill in the set looks for `GLOSSARY.md`, so keeping the old name means patching all of them.
+**Почему это `GLOSSARY.md`, а не `CONTEXT.md`?**
+До 1.3.0 это было `CONTEXT.md` (и `CONTEXT-MAP.md`). Файл это глоссарий и больше ничего, так что `GLOSSARY.md` это говорит, и, как выразился один читатель, "with ai agents everything is [context](https://www.aihero.dev/ai-coding-dictionary/context)". Если в репозитории всё ещё есть `CONTEXT.md`, перезапустите `/setup-matt-pocock-skills`: он предложит `git mv` файл и обновить `docs/agents/domain.md`. Каждый skill в наборе ищет `GLOSSARY.md`, так что оставить старое имя значит патчить их все.
 
-**Where did `/ubiquitous-language` go?**
-It was removed, and it was not deprecated. Its job moved into `domain-modeling`, which maintains the whole model continuously rather than dumping a glossary out of one conversation. Vocabulary enforcement now matters more, not less. It runs underneath grilling, triage and mapping rather than as a separate pass you have to remember.
+**Куда делся `/ubiquitous-language`?**
+Его убрали, и его не пометили устаревшим. Его работа перешла в `domain-modeling`, который поддерживает всю модель непрерывно, а не вываливает глоссарий из одного разговора. Контроль словаря теперь важнее, а не меньше. Он идёт под grilling, triage и mapping, а не как отдельный проход, который нужно помнить.
 
-**How do I get a glossary for a codebase that has none?**
-Ask for it explicitly rather than waiting for it to accumulate. `/grill-with-docs help me scaffold my existing repo with a GLOSSARY.md` is the documented route. Expect a long interrogation. One user reported more than 50 questions before the file was in shape. Incidental use builds the glossary far too slowly on a brownfield repo.
+**Как получить глоссарий для кодовой базы, у которой его нет?**
+Попросите явно, а не ждите, пока он накопится. `/grill-with-docs help me scaffold my existing repo with a GLOSSARY.md` это документированный путь. Ожидайте длинный допрос. Один пользователь сообщил больше 50 вопросов, прежде чем файл пришёл в форму. Случайное использование слишком медленно строит глоссарий на brownfield-репозитории.
 
-**Can I keep the domain model and use my own ADR format?**
-Not cleanly today. The glossary half and the ADR half ship in one skill, so a team with an established ADR convention (different template, different location, different naming) gets instructions that conflict with its house style. The current options are to copy the skill locally and edit it, or to override the ADR conventions in your repo's own agent docs. Splitting the two apart is [an open request](https://github.com/mattpocock/skills/issues/557).
+**Могу ли я оставить модель предметной области и использовать свой формат ADR?**
+Сегодня чисто нельзя. Половина глоссария и половина ADR поставляются в одном skill, так что команда с устоявшимся соглашением ADR (другой шаблон, другое место, другое именование) получает инструкции, которые конфликтуют с её домашним стилем. Текущие варианты: скопировать skill локально и править его, или перекрыть соглашения ADR в собственных агентских документах репозитория. Разделить эти две части это [открытый запрос](https://github.com/mattpocock/skills/issues/557).
 
-**Does a glossary actually earn its keep? It is one more artifact to review, and it can go stale.**
-Sometimes it does not. DDD gets less useful the closer it gets to the implementation. The payoff is upstream, in naming and concept alignment, not in aggregates and layer ceremony. Synonym control matters at naming boundaries: module names, table names, status enums, issue titles, CLI commands. It matters much less in ordinary prose. There is also an objection that domain terms compress communication *between humans* who already share them, and that an agent responds the same way to the plain-English description. On that reading, the glossary's value is keeping you and your reviewers aligned with what the agent is doing, not making the agent better. On a one-day build, skip it. And an unreviewed, agent-authored glossary is worse than none: it fills with confident claims that later sessions treat as true.
+**Действительно ли глоссарий окупается? Это ещё один артефакт на ревью, и он может устареть.**
+Иногда нет. DDD становится менее полезным, чем ближе он к реализации. Выигрыш наверху по течению, в именовании и согласовании концептов, а не в агрегатах и церемонии слоёв. Контроль синонимов важен на границах именования: имена модулей, имена таблиц, enum статусов, заголовки issue, команды CLI. В обычной прозе он важен гораздо меньше. Есть и возражение, что термины предметной области сжимают общение *между людьми*, которые уже ими делятся, и что агент отвечает одинаково на описание простым английским. В этом прочтении ценность глоссария в том, чтобы держать вас и ваших ревьюеров согласованными с тем, что делает агент, а не в том, чтобы сделать агента лучше. На однодневной сборке пропустите его. И непроверенный глоссарий, написанный агентом, хуже, чем никакого: он наполняется уверенными утверждениями, которые последующие сессии считают истинными.
 
-**Can it turn my vague prompts into domain language for me?**
-No, and there is no plan for a skill that does. A domain language you do not understand yourself is meaningless once written down. This skill enforces precision once you have the understanding; it does not invent vocabulary you do not have. The related trap is using domain words without doing the modelling. The right nouns on top of the wrong concepts produce output that reads as correct and is not.
+**Может ли он превратить мои размытые промпты в язык предметной области за меня?**
+Нет, и нет плана skill, который это делает. Язык предметной области, который вы сами не понимаете, бессмыслен, как только записан. Этот skill обеспечивает точность, когда понимание у вас есть; он не изобретает словарь, которого у вас нет. Связанная ловушка: использовать слова предметной области, не сделав моделирования. Правильные существительные поверх неверных концептов дают вывод, который читается как верный и таковым не является.
 
-## It's working if
+## Работает, если
 
-- It stops you mid-sentence to ask which of two things you meant, instead of picking one and moving on.
-- `GLOSSARY.md` changes **during** the conversation, not in a burst at the end.
-- It refuses to write an ADR for something you could undo tomorrow, and says which of the three tests failed.
-- New entries define what a thing *is* in one or two sentences and name the words you are giving up under `_Avoid_`.
-- It quotes your code back at you when your code and your sentence disagree.
-- `GLOSSARY.md` gets shorter as often as it gets longer.
+- Он останавливает вас посреди фразы, чтобы спросить, какую из двух вещей вы имели в виду, вместо того чтобы выбрать одну и идти дальше.
+- `GLOSSARY.md` меняется **во время** разговора, а не рывком в конце.
+- Он отказывается писать ADR для того, что вы могли бы отменить завтра, и говорит, какой из трёх тестов провалился.
+- Новые записи определяют, что вещь *есть*, в одном или двух предложениях, и называют слова, от которых вы отказываетесь, под `_Avoid_`.
+- Он цитирует вам ваш код, когда код и ваше предложение расходятся.
+- `GLOSSARY.md` становится короче так же часто, как становится длиннее.
 
-## Where it fits
+## Где стоит
 
-`domain-modeling` is a **model-invoked reference** that runs *underneath* other skills more often than it runs on its own. [grill-with-docs](https://aihero.dev/skills-grill-with-docs) drives it through a grilling session, [wayfinder](https://aihero.dev/skills-wayfinder) loads it while charting a map, [triage](https://aihero.dev/skills-triage) uses it to keep [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket) in the project's own words, and [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) calls it as decisions settle. Its closest sibling is [codebase-design](https://aihero.dev/skills-codebase-design). Together they are the vocabulary layer under everything else, this one for the *domain*, that one for the module's *shape*. It is also reachable directly, when you want the discipline without committing to the steps of whatever skill would normally load it. When you are unsure which skill fits, [ask-matt](https://aihero.dev/skills-ask-matt) routes you.
+`domain-modeling` это **справочник, вызываемый моделью**, который чаще работает *под* другими skill, чем сам по себе. [grill-with-docs](https://aihero.dev/skills-grill-with-docs) ведёт его через grilling-сессию, [wayfinder](https://aihero.dev/skills-wayfinder) загружает его, пока чертит карту, [triage](https://aihero.dev/skills-triage) использует его, чтобы держать [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket) в собственных словах проекта, а [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) вызывает его, когда решения закрываются. Его ближайший собрат [codebase-design](https://aihero.dev/skills-codebase-design). Вместе они слой словаря под всем остальным, этот для *предметной области*, тот для *формы* модуля. Он также доступен напрямую, когда вам нужна дисциплина без обязательства пройти шаги skill, который обычно его загружает. Когда вы не уверены, какой skill подходит, [ask-matt](https://aihero.dev/skills-ask-matt) маршрутизирует вас.

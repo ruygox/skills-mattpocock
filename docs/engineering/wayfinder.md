@@ -1,103 +1,113 @@
-## What it does
+## Что делает
 
-`wayfinder` takes an effort too big for one agent [session](https://www.aihero.dev/ai-coding-dictionary/session). This is an idea whose **destination** you can name but whose route you cannot yet see. Wayfinder charts it as a shared **map** of **decision tickets** on your issue tracker, then resolves the tickets one at a time until the route is clear.
+`wayfinder` берёт работу, слишком большую для одной [сессии](https://www.aihero.dev/ai-coding-dictionary/session) агента. Это идея, чью **цель** вы можете назвать, но чей маршрут пока не видите. Wayfinder чертит её как общую **карту** из **decision tickets** в вашем трекере issues, затем разбирает tickets по одному, пока маршрут не станет ясным.
 
-It plans and does not build. Every ticket asks a question, and the answer is a decision, not a slice of a build. The map is finished when nothing is left to decide before someone builds the thing. This rule separates a wayfinder ticket from an ordinary implementation [ticket](https://www.aihero.dev/ai-coding-dictionary/ticket), and it is the rule agents break most often. When the map clears, wayfinder hands off and does not continue into code.
+Он планирует и не собирает. Каждый ticket задаёт вопрос, и ответ это решение, а не срез сборки. Карта закончена, когда не осталось ничего решать до того, как кто-то начнёт строить вещь. Это правило отделяет ticket wayfinder от обычного implementation [ticket](https://www.aihero.dev/ai-coding-dictionary/ticket), и это правило агенты нарушают чаще всего. Когда карта расчищается, wayfinder передаёт работу дальше и не продолжает в код.
 
-## When to reach for it
+## Когда брать
 
-You invoke this by typing `/wayfinder`; the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) won't reach for it on its own.
+Вы вызываете это, набрав `/wayfinder`; [агент](https://www.aihero.dev/ai-coding-dictionary/agent) не возьмёт его сам.
 
-It is the heaviest flow in the set, so the trigger is narrow. The effort must be larger than one agent session can hold, and the route to the destination must be unclear. The split is session count: `/grill-with-docs` for single-session planning, `/wayfinder` for multi-session planning.
+Это самый тяжёлый поток в наборе, поэтому триггер узкий. Работа должна быть больше, чем вмещает одна сессия агента, и маршрут к цели должен быть неясным. Разделение по числу сессий: `/grill-with-docs` для планирования в одну сессию, `/wayfinder` для планирования на несколько сессий.
 
-| What you have in front of you | What to run |
+| Что перед вами | Что запускать |
 | --- | --- |
-| A well-scoped feature you can settle in one sitting | [grill-me](https://aihero.dev/skills-grill-me), or [grill-with-docs](https://aihero.dev/skills-grill-with-docs) when there is a codebase |
-| A greenfield project, or a build spanning many sessions, with the route still unclear | `/wayfinder` |
-| A thread where the deciding is already done | [to-spec](https://aihero.dev/skills-to-spec): skip straight past the map |
-| A cleared wayfinder map | [to-spec](https://aihero.dev/skills-to-spec), then [to-tickets](https://aihero.dev/skills-to-tickets) and [implement](https://aihero.dev/skills-implement) |
-| An existing session that has already grown too big | say "hand off to `/wayfinder`" ([handoff](https://aihero.dev/skills-handoff) bridges into a map as well as out of one) |
+| Хорошо ограниченная фича, которую можно закрыть за один присест | [grill-me](https://aihero.dev/skills-grill-me), или [grill-with-docs](https://aihero.dev/skills-grill-with-docs), когда есть кодовая база |
+| Greenfield-проект или сборка на много сессий, маршрут всё ещё неясен | `/wayfinder` |
+| Тред, где решения уже приняты | [to-spec](https://aihero.dev/skills-to-spec): сразу пропустите карту |
+| Расчищенная карта wayfinder | [to-spec](https://aihero.dev/skills-to-spec), затем [to-tickets](https://aihero.dev/skills-to-tickets) и [implement](https://aihero.dev/skills-implement) |
+| Существующая сессия, которая уже выросла слишком большой | скажите "hand off to `/wayfinder`" ([handoff](https://aihero.dev/skills-handoff) мостит и в карту, и из неё) |
 
-Greenfield is not a requirement. People use wayfinder routinely on legacy and half-built codebases, and it can be more useful there, because much of the fog is "what is already true here" rather than "what should we do".
+Greenfield не обязателен. Люди регулярно используют wayfinder на legacy и недостроенных кодовых базах, и там он может быть полезнее, потому что большая часть тумана это "что здесь уже правда", а не "что нам делать".
 
-## Prerequisites
+## Что нужно заранее
 
-The map and its tickets live on the repo's issue tracker, so wayfinder needs the tracker setup from [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills). That step writes a "Wayfinding operations" section. The section describes how to express the map, its child tickets, blocking edges, and frontier queries on GitHub, GitLab, or local markdown. Wayfinder finds that doc through the pointer in your `CLAUDE.md` / `AGENTS.md`, not at a fixed path. With no tracker configured, it falls back to local markdown files.
+Карта и её tickets живут в трекере issues репозитория, поэтому wayfinder нужна настройка трекера из [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills). Этот шаг пишет раздел "Wayfinding operations". Раздел описывает, как выразить карту, её дочерние tickets, блокирующие рёбра и запросы frontier на GitHub, GitLab или локальном markdown. Wayfinder находит этот документ через указатель в вашем `CLAUDE.md` / `AGENTS.md`, а не по фиксированному пути. Если трекер не настроен, он откатывается на локальные markdown-файлы.
 
-The tracker does real work. Its native blocking links show the frontier in the tracker's own UI. On a tracker without native dependency links (a self-hosted Gitea, say), wayfinder infers blockers from the map text. That works, but you must supervise it more closely.
+Трекер делает настоящую работу. Его нативные blocking-ссылки показывают frontier в собственном UI трекера. На трекере без нативных ссылок зависимостей (например self-hosted Gitea) wayfinder выводит блокеры из текста карты. Это работает, но следить нужно внимательнее.
 
-## The map, the fog, and the frontier
+## Карта, туман и frontier
 
-The **map** is a single issue labelled `wayfinder:map`, and its tickets are its child issues. It is an **index, not a store**. A decision lives in exactly one place, its ticket, and the map only gives a one-line summary and a link. A session loads the map at low resolution and opens individual tickets when it needs them. This lets a map keep growing without every session loading its whole history.
+**Карта** это один issue с меткой `wayfinder:map`, а её tickets это её дочерние issues. Это **индекс, а не хранилище**. Решение живёт ровно в одном месте, в своём ticket, а карта даёт только однострочную сводку и ссылку. Сессия грузит карту в низком разрешении и открывает отдельные tickets, когда они нужны. Так карта может расти, и при этом не каждая сессия грузит всю её историю.
 
-The map has four sections:
+У карты четыре раздела:
 
-- **Destination.** What the end of this map looks like. You name it first, before any ticket exists, because the destination fixes the scope you measure every ticket against.
-- **Decisions so far.** One line per closed ticket, each with a link to where the detail lives.
-- **Not yet specified.** This is the **fog of war**: decisions you can tell are coming but cannot yet phrase sharply. The test for fog versus ticket is whether you can state the question precisely *now*, not whether you can answer it. When you resolve a ticket, the fog ahead of it clears, and anything you can now specify graduates into a new ticket.
-- **Out of scope.** Work beyond the destination. Fog only gathers *toward* the destination, so out-of-scope work stays closed and never graduates.
+- **Destination.** Как выглядит конец этой карты. Вы называете его первым, до того как появится любой ticket, потому что цель фиксирует область, против которой вы измеряете каждый ticket.
+- **Decisions so far.** Одна строка на закрытый ticket, каждая со ссылкой на место, где лежит деталь.
+- **Not yet specified.** Это **fog of war**: решения, которые вы видите впереди, но пока не можете сформулировать остро. Тест тумана против ticket: можете ли вы сформулировать вопрос точно *сейчас*, а не можете ли вы на него ответить. Когда вы закрываете ticket, туман впереди него рассеивается, и всё, что вы теперь можете сформулировать, становится новым ticket.
+- **Out of scope.** Работа за пределами цели. Туман собирается только *к* цели, поэтому работа вне области остаётся закрытой и никогда не становится ticket.
 
-The **frontier** is the set of open, unblocked, unclaimed tickets (the edge of the known). A session claims a ticket by assigning it to itself before it does any work. The assignee *is* the claim, so concurrent sessions skip that ticket. Sessions refer to tickets by name, never by a bare `#42`, because a wall of issue numbers is hard to read in narration.
+**Frontier** это набор открытых, незаблокированных, никем не взятых tickets (край известного). Сессия берёт ticket, назначая его себе до любой работы. Назначенный исполнитель *и есть* claim, поэтому параллельные сессии этот ticket пропускают. Сессии называют tickets по имени, никогда голым `#42`, потому что стена номеров issues плохо читается в рассказе.
 
-## The four decision-ticket types
+## Четыре типа decision tickets
 
-Every ticket carries a `wayfinder:<type>` label. Each ticket is either **[HITL](https://www.aihero.dev/ai-coding-dictionary/human-in-the-loop)** (worked with a human who speaks for themselves) or **[AFK](https://www.aihero.dev/ai-coding-dictionary/afk)** (driven by the agent alone). A HITL ticket resolves only through the live exchange. An agent that answers its own [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) questions has broken it.
+Каждый ticket несёт метку `wayfinder:<type>`. Каждый ticket либо **[HITL](https://www.aihero.dev/ai-coding-dictionary/human-in-the-loop)** (работается с человеком, который говорит за себя), либо **[AFK](https://www.aihero.dev/ai-coding-dictionary/afk)** (ведёт один агент). HITL ticket закрывается только через живой обмен. Агент, который отвечает на собственные вопросы [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling), его сломал.
 
-| Type | Mode | Reach for it when | Resolved by |
+| Тип | Режим | Берите, когда | Закрывается через |
 | --- | --- | --- | --- |
-| `grilling` | HITL | The default. The question can be settled by talking it through. | [grilling](https://aihero.dev/skills-grilling) plus [domain-modeling](https://aihero.dev/skills-domain-modeling), in a fresh session |
-| `prototype` | HITL | "How should this look" or "how should this behave": a question talking cannot settle. | [prototype](https://aihero.dev/skills-prototype), with a link from the ticket to the built artifact |
-| `research` | AFK | A fact outside the working directory is blocking a decision. | A [research](https://aihero.dev/skills-research) [subagent](https://www.aihero.dev/ai-coding-dictionary/subagent), started when you chart the map and run in parallel on a `research/<name>` branch |
-| `task` | Either | Nothing to decide, but manual work blocks a decision, such as provisioning access, signing up for a service, or moving data so you can see its shape. | The agent alone where it can, otherwise a precise checklist for the human |
+| `grilling` | HITL | По умолчанию. Вопрос можно закрыть разговором. | [grilling](https://aihero.dev/skills-grilling) плюс [domain-modeling](https://aihero.dev/skills-domain-modeling), в свежей сессии |
+| `prototype` | HITL | "Как это должно выглядеть" или "как это должно себя вести": вопрос, который разговором не закрыть. | [prototype](https://aihero.dev/skills-prototype), со ссылкой из ticket на собранный артефакт |
+| `research` | AFK | Факт вне рабочей директории блокирует решение. | [Субагент](https://www.aihero.dev/ai-coding-dictionary/subagent) [research](https://aihero.dev/skills-research), запускаемый когда вы чертите карту и работающий параллельно на ветке `research/<name>` |
+| `task` | Любой | Решать нечего, но ручная работа блокирует решение, например выдать доступ, зарегистрироваться в сервисе или перенести данные, чтобы увидеть их форму. | Агент один, где может, иначе точный чеклист для человека |
 
-`task` is the only type that *does* rather than decides. It belongs on the map only because it unblocks a decision, never because it delivers part of the destination. This type goes wrong most often in practice. Agents read it as an implementation step and start to write product code inside the map.
+`task` единственный тип, который *делает*, а не решает. Он принадлежит карте только потому, что разблокирует решение, никогда потому, что поставляет часть цели. Этот тип на практике ломается чаще всего. Агенты читают его как шаг реализации и начинают писать продуктовый код внутри карты.
 
-Research is the only exception to *one ticket per session*.
+Research единственное исключение из правила *один ticket на сессию*.
 
-## Common questions
+## Частые вопросы
 
-**How is this different from `/grill-with-docs`? Which should I start with?**
-Session count, not project size. `/grill-with-docs` is single-session planning; wayfinder is multi-session planning. If you can hold the whole thing in one conversation, grilling is cheaper and better, and wayfinder is slower and denser for that case. The community shorthand is that wayfinder only makes sense if the work does not fit into a single session. This is by far the most-asked wayfinder question. People keep asking it because the skill descriptions do not tell you where your own task sits on that line. You have to judge the session count yourself.
+**Чем это отличается от `/grill-with-docs`? С чего начинать?**
 
-**When it asks for the "destination", does it mean the end of this session or the end of everything?**
-The end of the whole map, not just the first session. The question reads ambiguously, but wayfinder is a multi-session tool by definition, so a session-scoped answer never makes sense. Typical destinations are a [spec](https://www.aihero.dev/ai-coding-dictionary/spec) to hand off, a decision to lock before planning starts, a proof of concept, or an in-place change such as a data migration.
+Число сессий, а не размер проекта. `/grill-with-docs` это планирование в одну сессию; wayfinder это планирование на несколько сессий. Если вы можете удержать всё в одном разговоре, grilling дешевле и лучше, а wayfinder для этого случая медленнее и плотнее. Сообщество коротко говорит, что wayfinder имеет смысл, только если работа не помещается в одну сессию. Это безусловно самый частый вопрос про wayfinder. Люди продолжают его задавать, потому что описания skills не говорят, где на этой линии стоит ваша задача. Число сессий вы оцениваете сами.
 
-**The map is cleared. Didn't wayfinder already write the spec and make the tickets? Why do I still need `/to-spec` and `/to-tickets`?**
-No. Wayfinder's tickets are decision tickets, and by the time the map closes they are all closed too. What is left is a map full of linked decisions, which is not a build plan. [to-spec](https://aihero.dev/skills-to-spec) collapses those linked decisions into one spec (`/to-spec #<map_issue>`), and [to-tickets](https://aihero.dev/skills-to-tickets) slices that spec into tracer-bullet implementation tickets. If you loop the map straight into [implement](https://aihero.dev/skills-implement), you skip the collapse and lose the linked detail. Go straight to implementation only when the effort turned out small. Some people run the shorter pipeline and report that it works. The two extra steps give you an explicit spec that a reviewer or a colleague can read, which matters more when you do not work alone.
+**Когда он спрашивает "destination", он имеет в виду конец этой сессии или конец всего?**
 
-**My agent started writing production code in the middle of a wayfinder session.**
-This is the most-reported failure with this skill, and a real gap in the skill causes it. You can override wayfinder's "plan, don't do" default in the map's **Notes**. But the agent writes the Notes, so the constraint and its exemption live in a file that the constrained agent owns. One user watched an agent write "this map carries execution" into its own Notes. In later sessions the agent read that line back as permission and built on a live server. The skill has no hard stop for "I meant the default." Until it does, read the Notes on any map you did not chart yourself, keep implementation in separate sessions, and treat any `wayfinder:task` that looks like a slice of the build as mis-typed.
+Конец всей карты, а не только первой сессии. Вопрос читается двусмысленно, но wayfinder по определению инструмент на несколько сессий, поэтому ответ в рамках одной сессии никогда не имеет смысла. Типичные цели: [spec](https://www.aihero.dev/ai-coding-dictionary/spec) для передачи, решение, которое нужно зафиксировать до начала планирования, proof of concept или изменение на месте вроде миграции данных.
 
-**I charted 27 tickets, and by the time I got to the thirteenth, the rest no longer made sense.**
-This question is verbatim from a user report, and others report the same outcome. By default, wayfinder plans comprehensively. When later tickets rest on assumptions that earlier tickets invalidate, the map falls into the waterfall trap that critics accuse the skill of. Two things help. First, scope the map to a bounded destination, not to the whole product. Users report that maps scoped to one defined epic behave better than a sprawling "implement V1". The goal is to ship small increments, not to plan something very big. Second, [prototype](https://www.aihero.dev/ai-coding-dictionary/prototyping) aggressively. The route stays current because cheap concrete artifacts expose uncertainty before implementation depends on it. Wayfinder is "prototypemaxxing", not "planmaxxing".
+**Карта расчищена. Разве wayfinder уже не написал spec и не сделал tickets? Зачем мне ещё `/to-spec` и `/to-tickets`?**
 
-**Can I work several tickets in parallel?**
-The frontier shows you which tickets you can take, and blocking edges make parallel work safe on paper. In practice, one ticket at a time is the safer default. If you work two grilling tickets at once, one session can ask you a question you just answered in the other, because the sessions share no [context](https://www.aihero.dev/ai-coding-dictionary/context). Prototype tickets have a known gap too. One user reported an agent that built three UI variations, chose one itself, and closed the ticket. That choice is yours, and the skill does not yet say so clearly enough. If you do run tickets in parallel, review the dependency graph yourself first.
+Нет. Tickets wayfinder это decision tickets, и к моменту закрытия карты они тоже все закрыты. Остаётся карта, полная связанных решений, а это не план сборки. [to-spec](https://aihero.dev/skills-to-spec) сворачивает эти связанные решения в один spec (`/to-spec #<map_issue>`), а [to-tickets](https://aihero.dev/skills-to-tickets) режет этот spec на tracer-bullet implementation tickets. Если зациклить карту сразу в [implement](https://aihero.dev/skills-implement), вы пропускаете свёртку и теряете связанную деталь. Идите сразу в реализацию только когда работа оказалась маленькой. Некоторые люди запускают более короткий конвейер и сообщают, что он работает. Два лишних шага дают явный spec, который может прочитать ревьюер или коллега, и это важнее, когда вы работаете не одни.
 
-**Do I have to use GitHub Issues?**
-No. Any issue tracker works. GitHub has the best support, because its native sub-issues and blocking relationships make the frontier visible without opening the map. People also use GitLab, Linear, Jira and local markdown. There are two caveats. On a tracker with no native blocking, wayfinder infers the dependency graph from text, and you must correct it by hand. Local markdown puts the artifacts in your repo, which is not recommended, because material stored in the repo tends to persist by accident. Open-source maintainers hit the opposite problem (public trackers fill up with agent-generated planning tickets) and often choose local markdown anyway.
+**Мой агент начал писать production-код посреди сессии wayfinder.**
 
-**The grilling is exhausting. Every question is three paragraphs long.**
-This is the sharpest open complaint about wayfinder, and nobody has fixed it yet. One user broke it down this way: the verbosity itself causes decision exhaustion, and the length hides *why* the agent asks a question, so you lose the chain from decision to decision as the map grows. The verbosity looks like a property of the current set of [models](https://www.aihero.dev/ai-coding-dictionary/model) rather than of the skill. Users try two mitigations: a lower [reasoning effort](https://www.aihero.dev/ai-coding-dictionary/effort), and a plain-language instruction in your global `CLAUDE.md`. Expect to think hard here anyway. Wayfinder demands a lot of thinking from you, and that is most of its purpose, not a defect.
+Это самый часто сообщаемый сбой этого skill, и его вызывает настоящий пробел в skill. Вы можете переопределить умолчание wayfinder "plan, don't do" в **Notes** карты. Но Notes пишет агент, поэтому ограничение и исключение из него живут в файле, которым владеет ограниченный агент. Один пользователь видел, как агент написал "this map carries execution" в собственные Notes. В следующих сессиях агент прочитал эту строку как разрешение и собирал на живом сервере. У skill нет жёсткой остановки для "я имел в виду умолчание". Пока её нет, читайте Notes любой карты, которую чертили не вы, держите реализацию в отдельных сессиях и считайте любой `wayfinder:task`, похожий на срез сборки, неверно типизированным.
 
-**A decision I already closed turned out to be wrong. Do I edit the old ticket or make a new one?**
-There is no official guidance, and the agent's default is unhelpful. It tends to design around the bad decision instead of challenging it, so you must steer it yourself. What works is to tell wayfinder plainly what changed. It then updates the map, revises the affected tickets, and comments on the closed ones. You can recover from scope changes mid-map. But if you *designed* a map to change, that is a sign the scope is wrong.
+**Я начертил 27 tickets, и к тринадцатому остальные уже не имели смысла.**
 
-**Where did `decision-mapping` go?**
-It is this skill. v1.1 renamed it to `wayfinder`, and you invoke it as `/wayfinder`. "Decision map" was jargon, and it was also inaccurate, because only one of the four ticket types is a decision by itself. The new name gave the skill one consistent vocabulary (destination, fog of war, frontier, the map) instead of an invented term on top. The unit kept the word "decision": a wayfinder ticket is a **decision ticket**, so that people do not read it as an implementation ticket.
+Этот вопрос дословно из отчёта пользователя, и другие сообщают тот же исход. По умолчанию wayfinder планирует всеобъемлюще. Когда поздние tickets опираются на допущения, которые ранние tickets опровергают, карта попадает в ловушку водопада, в которой критики обвиняют skill. Помогают две вещи. Во-первых, ограничьте карту ограниченной целью, а не всем продуктом. Пользователи сообщают, что карты, ограниченные одним определённым epic, ведут себя лучше, чем расползающееся "implement V1". Цель: поставлять маленькими приращениями, а не планировать что-то очень большое. Во-вторых, агрессивно используйте [prototype](https://www.aihero.dev/ai-coding-dictionary/prototyping). Маршрут остаётся актуальным, потому что дешёвые конкретные артефакты вскрывают неопределённость до того, как от неё зависит реализация. Wayfinder это "prototypemaxxing", а не "planmaxxing".
 
-## It's working if
+**Можно ли вести несколько tickets параллельно?**
 
-- The destination is written down and agreed before a single ticket exists.
-- Every open ticket reads as a question. Any ticket that reads "build the X" is either mis-typed or belongs downstream of the map.
-- You can look at your tracker and see which tickets are takeable without opening the map, because native blocking shows the frontier.
-- A session resolves one ticket, posts the answer as a resolution comment, closes it, and adds one line to the map's *Decisions so far*. Then it stops.
-- **Not yet specified** shrinks over time. When fog graduates into a ticket, it leaves that section and does not appear in both places.
-- When the opening breadth-first grill finds no fog at all, the skill stops and tells you the effort is small enough to skip the map.
-- The session that finishes the map points you toward a spec, not a pull request.
+Frontier показывает, какие tickets можно взять, и блокирующие рёбра делают параллельную работу безопасной на бумаге. На практике безопаснее по умолчанию один ticket за раз. Если вести два grilling tickets сразу, одна сессия может задать вам вопрос, на который вы только что ответили в другой, потому что сессии не делят [контекст](https://www.aihero.dev/ai-coding-dictionary/context). У prototype tickets тоже есть известный пробел. Один пользователь сообщил, что агент собрал три варианта UI, сам выбрал один и закрыл ticket. Этот выбор ваш, и skill пока говорит об этом недостаточно ясно. Если всё же ведёте tickets параллельно, сначала сами просмотрите граф зависимостей.
 
-## Where it fits
+**Обязательно ли использовать GitHub Issues?**
 
-`wayfinder` is a **situational on-ramp**, not the default starting point. Most work still starts on the grill-led idea → ship chain. You use wayfinder when the idea is too big to hold in one session. It rejoins that chain at [to-spec](https://aihero.dev/skills-to-spec), because a cleared map hands off and does not build.
+Нет. Работает любой трекер issues. У GitHub лучшая поддержка, потому что его нативные sub-issues и blocking-связи показывают frontier без открытия карты. Люди также используют GitLab, Linear, Jira и локальный markdown. Есть две оговорки. На трекере без нативной блокировки wayfinder выводит граф зависимостей из текста, и править его нужно вручную. Локальный markdown кладёт артефакты в ваш репозиторий, и это не рекомендуется, потому что материал в репозитории имеет свойство сохраняться случайно. Сопровождающие open-source сталкиваются с обратной проблемой (публичные трекеры заполняются planning tickets, которые генерирует агент) и часто всё равно выбирают локальный markdown.
 
-Most of the work happens in other skills that wayfinder schedules. [grilling](https://aihero.dev/skills-grilling) and [domain-modeling](https://aihero.dev/skills-domain-modeling) resolve the default ticket type, [prototype](https://aihero.dev/skills-prototype) resolves the tickets that talk cannot settle, and [research](https://aihero.dev/skills-research) runs as a subagent so its reading stays out of your session. [handoff](https://aihero.dev/skills-handoff) moves work in and out: into a map from a conversation that grew too big, and out of a map when a side quest appears mid-session. For anything else, [ask-matt](https://aihero.dev/skills-ask-matt) routes over the whole set.
+**Grilling выматывает. Каждый вопрос длиной в три абзаца.**
+
+Это самая острая открытая жалоба на wayfinder, и её пока никто не исправил. Один пользователь разобрал так: сама многословность вызывает усталость от решений, а длина прячет, *зачем* агент задаёт вопрос, поэтому цепочка от решения к решению теряется по мере роста карты. Многословность выглядит свойством текущего набора [моделей](https://www.aihero.dev/ai-coding-dictionary/model), а не skill. Пользователи пробуют два смягчения: более низкий [reasoning effort](https://www.aihero.dev/ai-coding-dictionary/effort) и инструкцию простым языком в глобальном `CLAUDE.md`. Всё равно ожидайте здесь много думать. Wayfinder требует от вас много мышления, и в этом большая часть его смысла, а не дефект.
+
+**Решение, которое я уже закрыл, оказалось неверным. Править старый ticket или делать новый?**
+
+Официальных указаний нет, и умолчание агента бесполезно. Он склонен проектировать вокруг плохого решения, а не оспаривать его, поэтому рулить должны вы сами. Работает прямо сказать wayfinder, что изменилось. Тогда он обновляет карту, пересматривает затронутые tickets и комментирует закрытые. От изменения области посреди карты можно оправиться. Но если вы *спроектировали* карту так, чтобы она менялась, это знак, что область неверна.
+
+**Куда делся `decision-mapping`?**
+
+Это этот skill. В v1.1 его переименовали в `wayfinder`, и вызывается он как `/wayfinder`. "Decision map" был жаргоном и к тому же неточным, потому что только один из четырёх типов tickets сам по себе является решением. Новое имя дало skill один согласованный словарь (destination, fog of war, frontier, the map) вместо выдуманного термина сверху. Единица сохранила слово "decision": ticket wayfinder это **decision ticket**, чтобы люди не читали его как implementation ticket.
+
+## Работает, если
+
+- Цель записана и согласована до того, как появился хотя бы один ticket.
+- Каждый открытый ticket читается как вопрос. Любой ticket, который читается как "build the X", либо неверно типизирован, либо принадлежит ниже карты по потоку.
+- Вы можете посмотреть на трекер и увидеть, какие tickets можно взять, не открывая карту, потому что нативная блокировка показывает frontier.
+- Сессия закрывает один ticket, публикует ответ комментарием-резолюцией, закрывает его и добавляет одну строку в *Decisions so far* карты. Затем останавливается.
+- **Not yet specified** со временем уменьшается. Когда туман становится ticket, он покидает этот раздел и не появляется в обоих местах.
+- Когда стартовый breadth-first grill не находит тумана вообще, skill останавливается и говорит, что работа достаточно мала, чтобы пропустить карту.
+- Сессия, которая заканчивает карту, указывает вам на spec, а не на pull request.
+
+## Где стоит
+
+`wayfinder` это **ситуативный въезд**, а не точка старта по умолчанию. Большая часть работы по-прежнему начинается на цепочке идея → поставка во главе с grill. Wayfinder используют, когда идея слишком большая, чтобы удержать её в одной сессии. Он снова присоединяется к этой цепочке на [to-spec](https://aihero.dev/skills-to-spec), потому что расчищенная карта передаёт работу дальше и не собирает.
+
+Большая часть работы происходит в других skills, которые wayfinder ставит в расписание. [grilling](https://aihero.dev/skills-grilling) и [domain-modeling](https://aihero.dev/skills-domain-modeling) закрывают тип ticket по умолчанию, [prototype](https://aihero.dev/skills-prototype) закрывает tickets, которые разговором не закрыть, а [research](https://aihero.dev/skills-research) работает как субагент, чтобы его чтение не попадало в вашу сессию. [handoff](https://aihero.dev/skills-handoff) переносит работу внутрь и наружу: в карту из разговора, который стал слишком большим, и из карты, когда посреди сессии появляется побочный квест. Для всего остального [ask-matt](https://aihero.dev/skills-ask-matt) маршрутизирует по всему набору.
