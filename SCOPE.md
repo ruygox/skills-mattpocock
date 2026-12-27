@@ -1,6 +1,6 @@
 # Scope
 
-Этот репозиторий содержит набор skills, которыми я пользуюсь каждый день. Он курируется: идеи приветствуются, и каждую судят по планке ниже. Issues нужны, чтобы отслеживать изменения skills. Вопросы и обсуждения идут в [GitHub Discussions](https://github.com/mattpocock/skills/discussions).
+Этот репозиторий содержит набор skills, которыми Matt Pocock пользуется каждый день. Он курируется: идеи приветствуются, и каждую судят по планке ниже. Issues нужны, чтобы отслеживать изменения skills. Вопросы и обсуждения идут в [GitHub Discussions](https://github.com/mattpocock/skills/discussions).
 
 ## Планка
 
