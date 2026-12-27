@@ -100,7 +100,7 @@ When the installer asks which skills to take, include `setup-matt-pocock-skills`
 
 </canonical-block>
 
-Use the single-skill form wherever one skill is named on its own. `docs/` pages don't use this block, because ai-hero renders the install widget above the page body. See [writing-docs.md](./writing-docs.md).
+Use the single-skill form wherever one skill is named on its own. `docs/` pages don't use this block, because a docs page carries no install commands. See [writing-docs.md](./writing-docs.md).
 
 <canonical-block name="skills-sh-one-skill">
 

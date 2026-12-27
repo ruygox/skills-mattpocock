@@ -1,8 +1,7 @@
 {
   "name": "mattpocock",
   "owner": {
-    "name": "Matt Pocock",
-    "url": "https://www.aihero.dev"
+    "name": "Matt Pocock"
   },
   "description": "Matt Pocock's skills for real engineering, as an installable Claude Code plugin.",
   "plugins": [

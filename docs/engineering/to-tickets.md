@@ -1,26 +1,26 @@
 ## Что делает
 
-`to-tickets` берёт план, [spec](https://www.aihero.dev/ai-coding-dictionary/spec) или разговор, в котором вы находитесь, и разбивает его на набор **[tickets](https://www.aihero.dev/ai-coding-dictionary/ticket)** в вашем трекере issues. Каждый ticket объявляет свои **blocking edges**: другие tickets, которые должны закончиться, прежде чем он сможет стартовать.
+`to-tickets` берёт план, spec или разговор, в котором вы находитесь, и разбивает его на набор **tickets** в вашем трекере issues. Каждый ticket объявляет свои **blocking edges**: другие tickets, которые должны закончиться, прежде чем он сможет стартовать.
 
-Каждый ticket это **[tracer bullet](https://www.aihero.dev/tracer-bullets)**: узкий, но полный путь через каждый слой изменения (схема, API, UI, тесты), который можно продемонстрировать отдельно, как только он приземлится. Это то, что отличает skill от очевидного способа нарезать работу: резать по одному слою за раз и интегрировать в конце. Он также нарезает каждый ticket так, чтобы он уместился в одно свежее [context window](https://www.aihero.dev/ai-coding-dictionary/context-window), потому что [сессия](https://www.aihero.dev/ai-coding-dictionary/session), которая никогда не видела ваш spec, подхватит этот ticket.
+Каждый ticket это **tracer bullet**: узкий, но полный путь через каждый слой изменения (схема, API, UI, тесты), который можно продемонстрировать отдельно, как только он приземлится. Это то, что отличает skill от очевидного способа нарезать работу: резать по одному слою за раз и интегрировать в конце. Он также нарезает каждый ticket так, чтобы он уместился в одно свежее context window, потому что сессия, которая никогда не видела ваш spec, подхватит этот ticket.
 
 ## Когда брать
 
-Вы вызываете это, набрав `/to-tickets`. [Агент](https://www.aihero.dev/ai-coding-dictionary/agent) сам за ним не потянется.
+Вы вызываете это, набрав `/to-tickets`. Агент сам за ним не потянется.
 
 | Где вы находитесь | Что запускать |
 | --- | --- |
 | У вас есть spec issue, и сборка занимает несколько сессий | `/to-tickets`, или `/to-tickets #<spec_issue>` |
 | План только в разговоре, его так и не записали | `/to-tickets` читает тред напрямую, spec не нужен |
-| Всё изменение умещается в одно [context window](https://www.aihero.dev/what-is-the-context-window) | [implement](https://aihero.dev/skills-implement), пропустите tickets |
-| Ещё ничего не решено | [grill-with-docs](https://aihero.dev/skills-grill-with-docs), затем [to-spec](https://aihero.dev/skills-to-spec) |
-| Карта [wayfinder](https://aihero.dev/skills-wayfinder) расчистилась | сначала [to-spec](https://aihero.dev/skills-to-spec), чтобы свернуть карту, затем `/to-tickets` |
+| Всё изменение умещается в одно context window | [implement](implement.md), пропустите tickets |
+| Ещё ничего не решено | [grill-with-docs](grill-with-docs.md), затем [to-spec](to-spec.md) |
+| Карта [wayfinder](wayfinder.md) расчистилась | сначала [to-spec](to-spec.md), чтобы свернуть карту, затем `/to-tickets` |
 
-Tickets, которые произвёл `to-tickets`, agent-ready по построению. Не гоняйте по ним [triage](https://aihero.dev/skills-triage). Triage для работы, которая пришла от кого-то другого.
+Tickets, которые произвёл `to-tickets`, agent-ready по построению. Не гоняйте по ним [triage](triage.md). Triage для работы, которая пришла от кого-то другого.
 
 ## Что нужно заранее
 
-`to-tickets` публикует в трекер, поэтому [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) должен был настроить его для этого репозитория вместе со словарём меток triage. Работает любой вид: настоящий трекер вроде GitHub или Linear, или локальные markdown-файлы в `.scratch/`, которые работают без дополнительной настройки.
+`to-tickets` публикует в трекер, поэтому [setup-matt-pocock-skills](setup-matt-pocock-skills.md) должен был настроить его для этого репозитория вместе со словарём меток triage. Работает любой вид: настоящий трекер вроде GitHub или Linear, или локальные markdown-файлы в `.scratch/`, которые работают без дополнительной настройки.
 
 ## Tracer bullets, а не слои
 
@@ -56,13 +56,13 @@ Tickets, которые произвёл `to-tickets`, agent-ready по пост
 ## Частые вопросы
 
 **Он произвёл двенадцать tickets на изменение в три строки.**
-Over-decomposition самая частая проблема с этим skill, и многие пользователи её видят. [Модель](https://www.aihero.dev/ai-coding-dictionary/model) по умолчанию идёт в атомарные единицы и теряет группировку, которая сделала бы их осмысленными. Шаг опроса то место, где вы это чините. Попросите слить tickets, и он сольёт. Есть и нижняя граница. Если всё изменение умещается в одно context window, этот skill вам вообще не нужен. Идите сразу к [implement](https://aihero.dev/skills-implement).
+Over-decomposition самая частая проблема с этим skill, и многие пользователи её видят. Модель по умолчанию идёт в атомарные единицы и теряет группировку, которая сделала бы их осмысленными. Шаг опроса то место, где вы это чините. Попросите слить tickets, и он сольёт. Есть и нижняя граница. Если всё изменение умещается в одно context window, этот skill вам вообще не нужен. Идите сразу к [implement](implement.md).
 
 **Tickets вышли по одному на слой: вся схема в одном, весь API в другом.**
 Это отказ, против которого написано правило вертикального среза, и skill иногда всё ещё его производит. Поймайте это на шаге опроса одним вопросом на каждый ticket: что я могу продемонстрировать, когда это сделано? Ticket без ответа это горизонтальный срез. Некоторые люди по этой причине добавляют строку «demo path» к каждому ticket и сообщают, что это толкает модель к вертикальным срезам.
 
 **На GitHub tickets не создались как sub-issues у spec issue.**
-Это сообщали на дюжине прогонов и нескольких моделях, [полнее всего в issue #554](https://github.com/mattpocock/skills/issues/554). Исправлено: `to-tickets` теперь делает каждый ticket sub-issue своего исходного issue, и шаблон трекера GitHub даёт команду (`gh issue create --parent <n>`, `gh` 2.94+). Перезапустите [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills), чтобы обновить старый `docs/agents/issue-tracker.md`.
+Это сообщали на дюжине прогонов и нескольких моделях, [полнее всего в issue #554](https://github.com/mattpocock/skills/issues/554). Исправлено: `to-tickets` теперь делает каждый ticket sub-issue своего исходного issue, и шаблон трекера GitHub даёт команду (`gh issue create --parent <n>`, `gh` 2.94+). Перезапустите [setup-matt-pocock-skills](setup-matt-pocock-skills.md), чтобы обновить старый `docs/agents/issue-tracker.md`.
 
 **«Blocked by» записали в тело issue вместо настоящей blocking link.**
 Это тот же вид проблемы, [сообщённый в issue #513](https://github.com/mattpocock/skills/issues/513), где агент даже заявил, что у GitHub вообще нет нативной blocking relationship. Есть: `gh issue create --blocked-by 12,15`. Поскольку skill публикует blockers первыми, их номера всегда доступны в момент создания. Текст в теле задуман как запасной путь для трекеров без нативного ребра, а не как умолчание. Шаблон ticket теперь опускает `## Blocked by`, когда рёбра нативные.
@@ -71,13 +71,13 @@ Over-decomposition самая частая проблема с этим skill, �
 Так и было, и это был баг. Один общий файл ещё вызывал гонки, когда параллельные агенты в него писали. Локальный режим теперь пишет один файл на ticket в `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, в порядке зависимостей, совпадая с раскладкой, которую уже описывал шаблон локального трекера. Префикс `NN` это настоящий ID ticket, поэтому `/implement 03` работает вместо того, чтобы перепечатывать длинный заголовок.
 
 **Он всё обрезал, когда пытался прочитать мой spec.**
-Очень большой spec может перерасти то, что issue трекера чисто отдаёт обратно. Нет локальной копии, на которую можно опереться, поэтому агент тратит [tool calls](https://www.aihero.dev/ai-coding-dictionary/tool-call) на повторное забирание кусков и так и не доходит до конца. Не делайте [clear](https://www.aihero.dev/ai-coding-dictionary/clearing) или [compact](https://www.aihero.dev/ai-coding-dictionary/compaction) между `/to-spec` и `/to-tickets`. Запустите их в одном context window, и агенту никогда не придётся забирать spec обратно.
+Очень большой spec может перерасти то, что issue трекера чисто отдаёт обратно. Нет локальной копии, на которую можно опереться, поэтому агент тратит tool calls на повторное забирание кусков и так и не доходит до конца. Не делайте clear или compact между `/to-spec` и `/to-tickets`. Запустите их в одном context window, и агенту никогда не придётся забирать spec обратно.
 
 **Критерии приёмки ничего не оценивали: некоторые проходили до любой работы.**
 Шаблон просит критерии и ничего не говорит о том, могут ли они упасть, поэтому так бывает. Повторяются три формы: критерий, уже истинный на базовом коммите, критерий, который может удовлетворить только работа в другом ticket, и критерий, который пересказывает запрос, а не выводится из артефакта. Вертикальная нарезка предотвращает большую часть этого, потому что срез, который даёт новое поведение, падает на базовом коммите по построению. Проверку всё равно стоит сделать руками. Для каждого критерия назовите наблюдение, которое показало бы его ложным, и подтвердите, что он падает на коммите, с которого стартует реализующий.
 
 **Tickets опубликованы. Как их реально запускать?**
-Skill останавливается на артефакте, и режима auto-dispatch нет. Dispatch ручной: посмотрите на доску, посчитайте tickets без открытых blockers и откройте столько сессий агента. Дайте каждому ticket свежий context и делайте clear между ними. [implement](https://aihero.dev/skills-implement) ненадёжно закрывает или отмечает ticket, когда заканчивает, ни на GitHub, ни в локальном markdown, поэтому состояние ticket обновляете вы сами.
+Skill останавливается на артефакте, и режима auto-dispatch нет. Dispatch ручной: посмотрите на доску, посчитайте tickets без открытых blockers и откройте столько сессий агента. Дайте каждому ticket свежий context и делайте clear между ними. [implement](implement.md) ненадёжно закрывает или отмечает ticket, когда заканчивает, ни на GitHub, ни в локальном markdown, поэтому состояние ticket обновляете вы сами.
 
 ## Работает, если
 
@@ -96,4 +96,4 @@ Skill останавливается на артефакте, и режима au
 grill-with-docs → to-spec → to-tickets → implement → code-review → retro
 ```
 
-Выше по потоку [to-spec](https://aihero.dev/skills-to-spec), который передаёт ему устоявшийся spec для нарезки. Держите оба в одном context window, без clear между ними. Ниже по потоку [implement](https://aihero.dev/skills-implement), который строит один ticket за свежую сессию, ведёт [tdd](https://aihero.dev/skills-tdd) для тестов и закрывает через [code-review](https://aihero.dev/skills-code-review). [implement-spec](https://aihero.dev/skills-implement-spec) другой путь вниз. Он читает те же blocking edges как граф задач и строит каждый готовый ticket параллельно на одном integration branch. Когда неясно, какой skill или поток подходит, [ask-matt](https://aihero.dev/skills-ask-matt) вас проводит.
+Выше по потоку [to-spec](to-spec.md), который передаёт ему устоявшийся spec для нарезки. Держите оба в одном context window, без clear между ними. Ниже по потоку [implement](implement.md), который строит один ticket за свежую сессию, ведёт [tdd](tdd.md) для тестов и закрывает через [code-review](code-review.md). [implement-spec](implement-spec.md) другой путь вниз. Он читает те же blocking edges как граф задач и строит каждый готовый ticket параллельно на одном integration branch. Когда неясно, какой skill или поток подходит, [ask-matt](ask-matt.md) вас проводит.

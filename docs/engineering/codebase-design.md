@@ -2,7 +2,7 @@
 
 `codebase-design` фиксирует слова, которыми вы проектируете модуль: **module**, **interface**, **depth**, **seam**, **adapter**, **leverage**, **locality**. Он определяет каждое точно, запрещает свободные замены ("component", "service", "API", "boundary") и формулирует горстку принципов, которые из них следуют.
 
-Это справочник, а не процесс. Он не крутит цикл, не производит артефакт и никогда не останавливается, чтобы задать вам вопрос. Каждый другой skill, который касается дизайна, использует его словарь. Сам по себе он даёт вам слова и останавливается. Знайте это до вызова. Если вы направите [сессию](https://www.aihero.dev/ai-coding-dictionary/session) на skill без процесса и без правила остановки и скажете "иди", агент изобретёт процесс. Вопросы ниже показывают, как это выглядит.
+Это справочник, а не процесс. Он не крутит цикл, не производит артефакт и никогда не останавливается, чтобы задать вам вопрос. Каждый другой skill, который касается дизайна, использует его словарь. Сам по себе он даёт вам слова и останавливается. Знайте это до вызова. Если вы направите сессию на skill без процесса и без правила остановки и скажете "иди", агент изобретёт процесс. Вопросы ниже показывают, как это выглядит.
 
 ## Когда брать
 
@@ -15,10 +15,10 @@
 | Проблема | Skill |
 |---|---|
 | Форма одного модуля: его interface, его seam, его depth | `codebase-design` |
-| *Слова предметной области*: "account" значит три вещи, два человека имеют в виду разное под "cancellation" | [domain-modeling](https://aihero.dev/skills-domain-modeling) |
-| Вы ещё не знаете, *какой* модуль перепроектировать | [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) (обзор, который находит кандидатов) |
-| Вы хотите, чтобы дизайн оспаривали, а не только называли | [grilling](https://aihero.dev/skills-grilling) |
-| Есть конкретное поведение, которое нужно собрать, и вы хотите тесты, которые переживают рефакторинг | [tdd](https://aihero.dev/skills-tdd) |
+| *Слова предметной области*: "account" значит три вещи, два человека имеют в виду разное под "cancellation" | [domain-modeling](domain-modeling.md) |
+| Вы ещё не знаете, *какой* модуль перепроектировать | [improve-codebase-architecture](improve-codebase-architecture.md) (обзор, который находит кандидатов) |
+| Вы хотите, чтобы дизайн оспаривали, а не только называли | [grilling](../productivity/grilling.md) |
+| Есть конкретное поведение, которое нужно собрать, и вы хотите тесты, которые переживают рефакторинг | [tdd](tdd.md) |
 
 ## Словарь
 
@@ -43,7 +43,7 @@ Skill *не* определяет depth как отношение строк р�
 - **Interface это поверхность тестов.** Вызывающие и тесты пересекают один и тот же seam. Если вы хотите тестировать *мимо* interface, у модуля неверная форма.
 - **Один adapter значит гипотетический seam. Два adapters значат настоящий.** Не режьте seam, пока что-то не меняется через него. Seam с одним adapter это просто косвенность.
 
-Два вспомогательных файла идут дальше, и skill читает их по требованию, а не заранее. [DEEPENING.md](https://github.com/mattpocock/skills/blob/main/skills/engineering/codebase-design/DEEPENING.md) классифицирует зависимости кандидата в четыре категории (in-process, local-substitutable, remote-but-owned, true-external), потому что категория решает, как вы тестируете углублённый модуль через его seam. [DESIGN-IT-TWICE.md](https://github.com/mattpocock/skills/blob/main/skills/engineering/codebase-design/DESIGN-IT-TWICE.md) запускает параллельных [субагентов](https://www.aihero.dev/ai-coding-dictionary/subagent), чтобы произвести три или больше радикально разных interface для одного модуля, затем сравнивает их по depth, locality и размещению seam.
+Два вспомогательных файла идут дальше, и skill читает их по требованию, а не заранее. [DEEPENING.md](https://github.com/mattpocock/skills/blob/main/skills/engineering/codebase-design/DEEPENING.md) классифицирует зависимости кандидата в четыре категории (in-process, local-substitutable, remote-but-owned, true-external), потому что категория решает, как вы тестируете углублённый модуль через его seam. [DESIGN-IT-TWICE.md](https://github.com/mattpocock/skills/blob/main/skills/engineering/codebase-design/DESIGN-IT-TWICE.md) запускает параллельных субагентов, чтобы произвести три или больше радикально разных interface для одного модуля, затем сравнивает их по depth, locality и размещению seam.
 
 ## Частые вопросы
 
@@ -51,7 +51,7 @@ Skill *не* определяет depth как отношение строк р�
 
 Это самый часто задаваемый вопрос о skill, и skill на него не отвечает. Он определяет, что такое глубокий модуль; он ничего не говорит о том, как не дать случайному импорту пройти мимо interface. [Issue #458](https://github.com/mattpocock/skills/issues/458) сформулировал это прямо: "let's say we're happy with the interface, it hides the details, etc. But how do we enforce it? I think without linting or clear guardrails, humans and LLMs alike will start making it messy over time." Ответ в том треде дал три варианта: обернуть в класс или IIFE и принять, что класс станет огромным; сделать пакетом в монорепозитории и принять инструментарий монорепозитория; или использовать линтер вроде [dependency-cruiser](https://github.com/sverweij/dependency-cruiser), чтобы запретить импорты, которые обходят interface. Из этих механизмов Effect лучший, а dependency-cruiser второй. В бакете `in-progress/` репозитория есть skill `setup-ts-deep-modules`, который кладёт соглашение `src/packages/<name>/index.ts`, но это skill бета-канала без страницы документации, и он не поставляет правило линта.
 
-**Я направил на него сессию, и он сжёг 100k [токенов](https://www.aihero.dev/ai-coding-dictionary/token), перепроектируя то, о чём я не спрашивал.**
+**Я направил на него сессию, и он сжёг 100k токенов, перепроектируя то, о чём я не спрашивал.**
 
 Это известная проблема, заведённая как [issue #449](https://github.com/mattpocock/skills/issues/449). Skill вызывается моделью и описывает себя как словарь, но в нём нет жёсткой остановки агента, который воспринимает его как запускаемый процесс. Получив "resume in /codebase-design and drive the open decisions", агент выбрал часть skill, ближайшую к процессу: параллельных субагентов в `DESIGN-IT-TWICE.md`. Он заново исследовал код, который предыдущая сессия уже нанесла на карту, и долго работал, прежде чем что-либо спросил. У этого skill нет ограждений, которые есть у ведущего skill (контрольные точки, один вопрос за раз, без автопродвижения), потому что это справочник. Обходной путь: вызвать ведущий skill (`/grill-with-docs`, `/improve-codebase-architecture` или `/tdd`) и использовать `codebase-design` как его словарь. Issue открыт.
 
@@ -69,9 +69,9 @@ Skill *не* определяет depth как отношение строк р�
 
 **Работает ли паттерн design-it-twice вне Claude Code?**
 
-Не чисто. `DESIGN-IT-TWICE.md` говорит "spawn 3+ sub-agents in parallel using the Agent tool", а "Agent" это имя [инструмента](https://www.aihero.dev/ai-coding-dictionary/tool) Claude Code. Репозиторий поставляет метаданные для других [harness](https://www.aihero.dev/ai-coding-dictionary/harness), включая Codex, и у них может не быть инструмента с таким именем. Поэтому фаза параллельного дизайна менее переносима, чем предполагают метаданные skill. [Issue #564](https://github.com/mattpocock/skills/issues/564) отслеживает это, и он открыт.
+Не чисто. `DESIGN-IT-TWICE.md` говорит "spawn 3+ sub-agents in parallel using the Agent tool", а "Agent" это имя инструмента Claude Code. Репозиторий поставляет метаданные для других harness, включая Codex, и у них может не быть инструмента с таким именем. Поэтому фаза параллельного дизайна менее переносима, чем предполагают метаданные skill. [Issue #564](https://github.com/mattpocock/skills/issues/564) отслеживает это, и он открыт.
 
-**Могу ли я добавить свои концепты в глоссарий, например connascence, секреты модуля, [progressive disclosure](https://www.aihero.dev/ai-coding-dictionary/progressive-disclosure)?**
+**Могу ли я добавить свои концепты в глоссарий, например connascence, секреты модуля, progressive disclosure?**
 
 Люди это предлагали. [Issue #180](https://github.com/mattpocock/skills/issues/180) добавляет секреты модуля Парнаса и connascence Пейдж-Джонса как слой именования для *того, что* утекает через seam, с приложенным рабочим diff; [issue #303](https://github.com/mattpocock/skills/issues/303) предлагает progressive disclosure внутри реализации, чтобы модуль, глубокий на публичном interface, также имел структуру внутри. Оба открыты и не слиты. Поставленный глоссарий маленький намеренно, и сам skill даёт причину: согласованный язык и есть весь смысл, а термин, которым никто не пользуется согласованно, хуже, чем отсутствие термина.
 
@@ -85,4 +85,4 @@ Skill *не* определяет depth как отношение строк р�
 
 ## Где стоит
 
-`codebase-design` это **самостоятельный skill, который берут в любой момент**, и слой словаря под инженерными skill, а не шаг в какой-либо цепочке. Его ближайший сосед [domain-modeling](https://aihero.dev/skills-domain-modeling), параллельный справочник для слов *предметной области*, а не формы модуля. Эти два обычно нужны вместе, потому что хорошо назвать глубокий модуль требует обоих. [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) другой: он обозревает кодовую базу на кандидатов на углубление и пишет каждого из них этим глоссарием, так что он находит модуль, а вы проектируете его словами этого skill. Когда вы не уверены, какой skill или поток подходит, [ask-matt](https://aihero.dev/skills-ask-matt) маршрутизирует вас.
+`codebase-design` это **самостоятельный skill, который берут в любой момент**, и слой словаря под инженерными skill, а не шаг в какой-либо цепочке. Его ближайший сосед [domain-modeling](domain-modeling.md), параллельный справочник для слов *предметной области*, а не формы модуля. Эти два обычно нужны вместе, потому что хорошо назвать глубокий модуль требует обоих. [improve-codebase-architecture](improve-codebase-architecture.md) другой: он обозревает кодовую базу на кандидатов на углубление и пишет каждого из них этим глоссарием, так что он находит модуль, а вы проектируете его словами этого skill. Когда вы не уверены, какой skill или поток подходит, [ask-matt](ask-matt.md) маршрутизирует вас.

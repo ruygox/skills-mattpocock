@@ -1,14 +1,12 @@
 <p>
-  <a href="https://www.aihero.dev/s/skills-newsletter">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://res.cloudinary.com/total-typescript/image/upload/v1777382277/skills-repo-dark_2x.png">
-      <source media="(prefers-color-scheme: light)" srcset="https://res.cloudinary.com/total-typescript/image/upload/v1777382277/skill-repo-light_2x.png">
-      <img alt="Skills" src="https://res.cloudinary.com/total-typescript/image/upload/v1777382277/skill-repo-light_2x.png" width="369">
-    </picture>
-  </a>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://res.cloudinary.com/total-typescript/image/upload/v1777382277/skills-repo-dark_2x.png">
+    <source media="(prefers-color-scheme: light)" srcset="https://res.cloudinary.com/total-typescript/image/upload/v1777382277/skill-repo-light_2x.png">
+    <img alt="Skills" src="https://res.cloudinary.com/total-typescript/image/upload/v1777382277/skill-repo-light_2x.png" width="369">
+  </picture>
 </p>
 
-# Skills For Real Engineers
+# Skills для настоящих инженеров
 
 [![skills.sh](https://skills.sh/b/mattpocock/skills)](https://skills.sh/mattpocock/skills)
 
@@ -17,10 +15,6 @@
 Разрабатывать реальные приложения трудно. Подходы вроде GSD, BMAD и Spec-Kit пытаются помочь, забирая процесс себе. Но при этом они отнимают контроль, и ошибки в процессе становится трудно разбирать.
 
 Эти skills сделаны маленькими, их легко адаптировать и сочетать. Они работают с любой моделью. Они опираются на десятилетия инженерного опыта. Экспериментируйте с ними. Сделайте их своими. Пользуйтесь.
-
-Если хотите следить за изменениями этих skills и за новыми, которые я создаю, можно присоединиться к ~60 000 других разработчиков в моей рассылке:
-
-[Подписаться на рассылку](https://www.aihero.dev/s/skills-newsletter)
 
 ## Установка (настройка за 30 секунд)
 
