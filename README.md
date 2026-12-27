@@ -1,14 +1,4 @@
-<p>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://res.cloudinary.com/total-typescript/image/upload/v1777382277/skills-repo-dark_2x.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://res.cloudinary.com/total-typescript/image/upload/v1777382277/skill-repo-light_2x.png">
-    <img alt="Skills" src="https://res.cloudinary.com/total-typescript/image/upload/v1777382277/skill-repo-light_2x.png" width="369">
-  </picture>
-</p>
-
 # Skills для настоящих инженеров
-
-[![skills.sh](https://skills.sh/b/mattpocock/skills)](https://skills.sh/mattpocock/skills)
 
 Skills Matt Pocock, которыми он пользуется каждый день для настоящей инженерии, а не vibe coding.
 
@@ -114,9 +104,9 @@ Matt Pocock собрал эти skills, чтобы чинить типичные
 
 ### #1: Агент сделал не то, что я хотел
 
-> "No-one knows exactly what they want"
+> «Никто точно не знает, чего хочет»
 >
-> David Thomas & Andrew Hunt, [The Pragmatic Programmer](https://www.amazon.co.uk/Pragmatic-Programmer-Anniversary-Journey-Mastery/dp/B0833F1T3V)
+> David Thomas и Andrew Hunt, The Pragmatic Programmer
 
 **Проблема**. Самый частый сбой в разработке ПО: рассинхрон. Вы думаете, что разработчик понимает, чего вы хотите. Потом видите, что он собрал, и понимаете, что он вас совсем не понял.
 
@@ -131,9 +121,9 @@ Matt Pocock собрал эти skills, чтобы чинить типичные
 
 ### #2: Агент слишком многословен
 
-> With a ubiquitous language, conversations among developers and expressions of the code are all derived from the same domain model.
+> При общем языке разговоры разработчиков и выражения в коде выводятся из одной модели предметной области.
 >
-> Eric Evans, [Domain-Driven-Design](https://www.amazon.co.uk/Domain-Driven-Design-Tackling-Complexity-Software/dp/0321125215)
+> Eric Evans, Domain-Driven Design
 
 **Проблема**: в начале проекта разработчики и люди, для которых пишется ПО (эксперты предметной области), обычно говорят на разных языках.
 
@@ -146,10 +136,10 @@ Matt Pocock собрал эти skills, чтобы чинить типичные
 Пример
 </summary>
 
-Вот пример [глоссария](https://github.com/mattpocock/course-video-manager/blob/076a5a7a182db0fe1e62971dd7a68bcadf010f1c/CONTEXT.md) (на том закреплённом коммите файл ещё назывался `CONTEXT.md`, до того как skills переименовали договорённость) из репозитория Matt Pocock `course-video-manager`. Какой вариант легче читать?
+Вот пример глоссария (на том закреплённом коммите файл ещё назывался `CONTEXT.md`, до того как skills переименовали договорённость) из репозитория Matt Pocock `course-video-manager`. Какой вариант легче читать?
 
-- **ДО**: "There's a problem when a lesson inside a section of a course is made 'real' (i.e. given a spot in the file system)"
-- **ПОСЛЕ**: "There's a problem with the materialization cascade"
+- **ДО**: "Есть проблема, когда урок внутри раздела курса делают «настоящим» (то есть выделяют ему место в файловой системе)"
+- **ПОСЛЕ**: "Есть проблема с каскадом материализации (materialization cascade)"
 
 Эта краткость окупается от сессии к сессии.
 
@@ -168,9 +158,9 @@ Matt Pocock собрал эти skills, чтобы чинить типичные
 
 ### #3: Код не работает
 
-> "Always take small, deliberate steps. The rate of feedback is your speed limit. Never take on a task that’s too big."
+> «Всегда делайте маленькие, обдуманные шаги. Темп обратной связи задаёт ваш предел скорости. Никогда не берите задачу, которая слишком велика.»
 >
-> David Thomas & Andrew Hunt, [The Pragmatic Programmer](https://www.amazon.co.uk/Pragmatic-Programmer-Anniversary-Journey-Mastery/dp/B0833F1T3V)
+> David Thomas и Andrew Hunt, The Pragmatic Programmer
 
 **Проблема**: допустим, вы и агент согласовали, что строить. Что делать, если агент _всё равно_ выдаёт ерунду?
 
@@ -186,13 +176,13 @@ Matt Pocock собрал **skill [`/tdd`](./skills/engineering/tdd/SKILL.md)**, 
 
 ### #4: Мы собрали ком грязи
 
-> "Invest in the design of the system _every day_."
+> «Вкладывайтесь в дизайн системы _каждый день_.»
 >
-> Kent Beck, [Extreme Programming Explained](https://www.amazon.co.uk/Extreme-Programming-Explained-Embrace-Change/dp/0321278658)
+> Kent Beck, Extreme Programming Explained
 
-> "The best modules are deep. They allow a lot of functionality to be accessed through a simple interface."
+> «Лучшие модули глубокие. Они дают доступ к большому объёму функциональности через простой интерфейс.»
 >
-> John Ousterhout, [A Philosophy Of Software Design](https://www.amazon.co.uk/Philosophy-Software-Design-2nd/dp/173210221X)
+> John Ousterhout, A Philosophy Of Software Design
 
 **Проблема**: большинство приложений, собранных с агентами, сложные и их трудно менять. Поскольку агенты резко ускоряют написание кода, они же ускоряют энтропию ПО. Кодовые базы усложняются с невиданной скоростью.
 
